@@ -1,2 +1,13 @@
-# physical-edu
-Interactive physics visualizations for physical.edu.siukinlam.com (SHM &amp; Mechanical Waves)
+# Physical Edu — 简谐运动与机械波交互可视化实验室
+
+线上访问地址：<https://physical.edu.siukinlam.com>
+
+本仓库用于托管面向高中物理课堂演示与学生自学的静态交互可视化页面（源码与完整自动化测试同步维护于 `Siukinlam/Edu`）。
+
+## 已发布专题
+
+- **简谐运动与机械波交互实验室**（根目录 `index.html`）
+  1. 简谐运动全景（弹簧振子 / 小角度单摆、参考圆、动态矢量、同步图像与能量转化）
+  2. 从振动到机械波（波源起振因果波前、稳态行波、垂直导轨、横波与纵波疏密传播）
+  3. 波动图像 (`y-x`) vs 振动图像 (`y-t`) 双图联动与三种判向图解
+  4. 波的叠加、独立传播与相干驻波

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>简谐运动与机械波 · 交互可视化实验室</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">ω</span>
+        <span class="brand-title">简谐运动与机械波</span>
+        <span class="brand-badge">高中物理选必一 · 交互实验</span>
+      </div>
+
+      <div class="nav-tabs" role="tablist" aria-label="物理演示模块">
+        <button type="button" id="tab-shm" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-shm" data-tab="shm" data-testid="tab-shm">1 简谐运动</button>
+        <button type="button" id="tab-wave" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-wave" data-tab="wave" data-testid="tab-wave">2 从振动到波</button>
+        <button type="button" id="tab-compare" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-compare" data-tab="compare" data-testid="tab-compare">3 波形图 vs 振动图像</button>
+        <button type="button" id="tab-superposition" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-superposition" data-tab="superposition" data-testid="tab-superposition">4 波的叠加与驻波</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-projection-mode" class="btn btn-chrome" aria-pressed="false" data-testid="btn-projection-mode">课堂投屏模式</button>
+        <button type="button" id="btn-shortcuts-help" class="btn btn-chrome" aria-expanded="false" aria-controls="shortcuts-popover" data-testid="btn-shortcuts-help">快捷键</button>
+
+        <div id="shortcuts-popover" class="shortcuts-popover" role="dialog" aria-label="键盘快捷键说明" hidden>
+          <div class="shortcuts-header">
+            <h2 class="shortcuts-title">课堂演示快捷键</h2>
+          </div>
+          <ul class="shortcuts-list">
+            <li><span>播放 / 暂停</span><span class="kbd">Space</span></li>
+            <li><span>单步后退 (<span class="var">T</span>/16)</span><span class="kbd">←</span></li>
+            <li><span>单步前进 (<span class="var">T</span>/16)</span><span class="kbd">→</span></li>
+            <li><span>重置当前模块</span><span class="kbd">R</span></li>
+            <li><span>切换模块 1 至 4</span><span class="kbd">1 - 4</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div class="workspace-grid">
+      <!-- Left Stage Column -->
+      <section class="stage-column card" aria-label="交互物理演示舞台">
+        <div class="stage-header">
+          <div class="stage-title-row">
+            <h1 id="module-title" class="module-title">简谐运动全景：弹簧振子与参考圆投影</h1>
+            <p id="module-subtitle" class="module-subtitle">拖动振子或在图像上点选时刻，观察位移、速度、加速度与能量的同步关系</p>
+          </div>
+          <div id="live-formula" class="live-formula-strip" aria-live="off" data-testid="live-formula">
+            <span class="math-expr">
+              <span class="math-clause">
+                <span class="var">x</span>(<span class="var">t</span>)
+                <span class="op">=</span>
+                <span class="math-hl hl-navy"><span class="num">5.0</span></span>
+                <span class="fn">sin</span>(<span class="math-hl hl-blue"><span class="num">4.00</span></span><span class="var">t</span>)
+                <span class="unit">cm</span>
+              </span>
+              <span class="math-sep" aria-hidden="true">|</span>
+              <span class="math-clause">
+                <span class="var">T</span>
+                <span class="op">=</span>
+                <span class="num">2</span><span class="var">π</span><span class="sqrt"><span class="sqrt-sign" aria-hidden="true">√</span><span class="sqrt-body"><span class="frac"><span class="frac-num"><span class="var">m</span></span><span class="frac-den"><span class="var">k</span></span></span></span></span>
+                <span class="op">=</span>
+                <span class="math-hl hl-teal"><span class="num">1.57</span> <span class="unit">s</span></span>
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="stage-viewport">
+          <section id="panel-shm" class="stage-panel" role="tabpanel" aria-labelledby="tab-shm">
+            <div class="canvas-wrap">
+              <canvas id="canvas-shm" class="stage-canvas" aria-label="简谐运动演示画布" data-testid="canvas-shm"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-wave" class="stage-panel" role="tabpanel" aria-labelledby="tab-wave" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-wave" class="stage-canvas" aria-label="从振动到机械波演示画布" data-testid="canvas-wave"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-compare" class="stage-panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+            <div class="dual-canvas-stack">
+              <div class="dual-canvas-slot">
+                <div class="canvas-slot-header">
+                  <span>波动图像 (<span class="var">y</span>-<span class="var">x</span>)：<span class="var">t</span> 时刻各质点空间分布</span>
+                  <span class="canvas-slot-hint">在曲线上点击或拖动以选定质点 <span class="var">P</span></span>
+                </div>
+                <div class="canvas-wrap-dual">
+                  <canvas id="canvas-compare-yx" class="stage-canvas" aria-label="波动图像 y-x 画布" data-testid="canvas-compare-yx"></canvas>
+                </div>
+              </div>
+
+              <div class="dual-canvas-slot">
+                <div class="canvas-slot-header">
+                  <span>振动图像 (<span class="var">y</span>-<span class="var">t</span>)：选定质点 <span class="var">P</span> 随时间位移历程</span>
+                  <span class="canvas-slot-hint">横轴时间 <span class="var">t</span> 自左向右递增</span>
+                </div>
+                <div class="canvas-wrap-dual">
+                  <canvas id="canvas-compare-yt" class="stage-canvas" aria-label="振动图像 y-t 画布" data-testid="canvas-compare-yt"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="panel-superposition" class="stage-panel" role="tabpanel" aria-labelledby="tab-superposition" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-superposition" class="stage-canvas" aria-label="波的叠加与驻波画布" data-testid="canvas-superposition"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- Global Transport Bar -->
+        <div class="transport-bar" role="region" aria-label="播放控制栏">
+          <div class="transport-group">
+            <button type="button" id="btn-play-pause" class="btn btn-primary" aria-pressed="false" data-testid="btn-play-pause">播放</button>
+            <button type="button" id="btn-step-back" class="btn btn-step" title="后退 T/16（←）" data-testid="btn-step-back">-<span class="var">T</span>/16</button>
+            <button type="button" id="btn-step-forward" class="btn btn-step" title="前进 T/16（→）" data-testid="btn-step-forward">+<span class="var">T</span>/16</button>
+            <button type="button" id="btn-reset" class="btn btn-secondary" title="重置当前模块（R）" data-testid="btn-reset">重置</button>
+          </div>
+
+          <div class="transport-group" role="group" aria-label="关键时刻跳转">
+            <span class="transport-label">时刻</span>
+            <button type="button" id="btn-jump-0" class="btn btn-chip" data-jump="0" data-testid="btn-jump-0">0</button>
+            <button type="button" id="btn-jump-q1" class="btn btn-chip" data-jump="0.25" data-testid="btn-jump-q1"><span class="var">T</span>/4</button>
+            <button type="button" id="btn-jump-q2" class="btn btn-chip" data-jump="0.5" data-testid="btn-jump-q2"><span class="var">T</span>/2</button>
+            <button type="button" id="btn-jump-q3" class="btn btn-chip" data-jump="0.75" data-testid="btn-jump-q3">3<span class="var">T</span>/4</button>
+          </div>
+
+          <div class="transport-group" role="group" aria-label="播放倍速">
+            <span class="transport-label">倍速</span>
+            <button type="button" id="speed-0.25" class="btn btn-chip speed-btn" data-speed="0.25" aria-pressed="false" data-testid="speed-0.25">0.25×</button>
+            <button type="button" id="speed-0.5" class="btn btn-chip speed-btn" data-speed="0.5" aria-pressed="false" data-testid="speed-0.5">0.5×</button>
+            <button type="button" id="speed-1" class="btn btn-chip speed-btn is-active" data-speed="1" aria-pressed="true" data-testid="speed-1">1×</button>
+            <button type="button" id="speed-1.5" class="btn btn-chip speed-btn" data-speed="1.5" aria-pressed="false" data-testid="speed-1.5">1.5×</button>
+          </div>
+
+          <div id="readout-time" class="time-readout" data-testid="readout-time">
+            <span class="math-inline"><span class="var">t</span> <span class="op">=</span> <span class="num">0.00</span> <span class="unit">s</span> <span class="time-period">(<span class="num">0.00</span> <span class="var">T</span>)</span></span>
+          </div>
+        </div>
+
+        <!-- Module-Specific Live Telemetry Readouts -->
+        <div class="telemetry-bar" role="region" aria-label="实时物理量读数">
+          <!-- Module 1: SHM Telemetry -->
+          <div class="telemetry-group telemetry-grid" data-module="shm">
+            <div class="telemetry-tile">
+              <span class="telemetry-label">位移 <span class="var">x</span></span>
+              <span id="readout-shm-x" class="telemetry-value" data-testid="readout-shm-x"><span class="num">+0.00</span> <span class="unit">cm</span></span>
+            </div>
+            <div class="telemetry-tile tone-blue">
+              <span class="telemetry-label">速度 <span class="var">v</span></span>
+              <span id="readout-shm-v" class="telemetry-value" data-testid="readout-shm-v"><span class="num">+20.00</span> <span class="unit">cm/s</span></span>
+            </div>
+            <div class="telemetry-tile tone-crimson">
+              <span class="telemetry-label">加速度 <span class="var">a</span></span>
+              <span id="readout-shm-a" class="telemetry-value" data-testid="readout-shm-a"><span class="num">+0.00</span> <span class="unit">m/s<sup>2</sup></span></span>
+            </div>
+            <div class="telemetry-tile tone-crimson">
+              <span class="telemetry-label">回复力 <span class="var">F</span><sub class="sub-zh">回</sub></span>
+              <span id="readout-shm-F" class="telemetry-value" data-testid="readout-shm-F"><span class="num">+0.00</span> <span class="unit">N</span></span>
+            </div>
+            <div class="telemetry-tile tone-teal">
+              <span class="telemetry-label">周期 <span class="var">T</span></span>
+              <span id="readout-shm-T" class="telemetry-value" data-testid="readout-shm-T"><span class="num">1.57</span> <span class="unit">s</span></span>
+            </div>
+            <div class="telemetry-tile tone-blue">
+              <span class="telemetry-label">动能 <span class="var">E</span><sub>k</sub></span>
+              <span id="readout-shm-Ek" class="telemetry-value" data-testid="readout-shm-Ek"><span class="num">0.0200</span> <span class="unit">J</span></span>
+            </div>
+            <div class="telemetry-tile tone-green">
+              <span class="telemetry-label">势能 <span class="var">E</span><sub>p</sub></span>
+              <span id="readout-shm-Ep" class="telemetry-value" data-testid="readout-shm-Ep"><span class="num">0.0000</span> <span class="unit">J</span></span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">总机械能 <span class="var">E</span><sub class="sub-zh">总</sub></span>
+              <span id="readout-shm-Etotal" class="telemetry-value" data-testid="readout-shm-Etotal"><span class="num">0.0200</span> <span class="unit">J</span></span>
+            </div>
+            <div class="telemetry-tile tone-amber tile-wide">
+              <span class="telemetry-label">运动状态判断</span>
+              <span id="readout-shm-state" class="telemetry-value" data-testid="readout-shm-state">平衡位置（速度最大）</span>
+            </div>
+          </div>
+
+          <!-- Module 2: Wave Formation Telemetry -->
+          <div class="telemetry-group telemetry-grid" data-module="wave" hidden>
+            <div class="telemetry-tile tone-blue">
+              <span class="telemetry-label">波速 <span class="var">v</span>（介质决定）</span>
+              <span id="readout-wave-v" class="telemetry-value" data-testid="readout-wave-v"><span class="num">2.00</span> <span class="unit">m/s</span></span>
+            </div>
+            <div class="telemetry-tile tone-teal">
+              <span class="telemetry-label">周期 <span class="var">T</span>（波源决定）</span>
+              <span id="readout-wave-T" class="telemetry-value" data-testid="readout-wave-T"><span class="num">2.00</span> <span class="unit">s</span></span>
+            </div>
+            <div class="telemetry-tile tone-teal">
+              <span class="telemetry-label">频率 <span class="var">f</span></span>
+              <span id="readout-wave-f" class="telemetry-value" data-testid="readout-wave-f"><span class="num">0.50</span> <span class="unit">Hz</span></span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">波长 <span class="var">λ</span> = <span class="var">v</span><span class="var">T</span></span>
+              <span id="readout-wave-lambda" class="telemetry-value" data-testid="readout-wave-lambda"><span class="num">4.00</span> <span class="unit">m</span></span>
+            </div>
+            <div class="telemetry-tile tone-amber">
+              <span class="telemetry-label">质点 <span class="var">P</span> 位移 <span class="var">y</span><sub>P</sub></span>
+              <span id="readout-wave-probe-y" class="telemetry-value" data-testid="readout-wave-probe-y"><span class="num">+0.00</span> <span class="unit">cm</span></span>
+            </div>
+            <div class="telemetry-tile tone-blue">
+              <span class="telemetry-label">质点 <span class="var">P</span> 振速 <span class="var">v</span><sub>y</sub></span>
+              <span id="readout-wave-probe-vy" class="telemetry-value" data-testid="readout-wave-probe-vy"><span class="num">+0.00</span> <span class="unit">cm/s</span></span>
+            </div>
+          </div>
+
+          <!-- Module 3: Dual-Graph Compare Telemetry -->
+          <div class="telemetry-group telemetry-grid" data-module="compare" hidden>
+            <div class="telemetry-tile tone-blue">
+              <span class="telemetry-label">波速 <span class="var">v</span></span>
+              <span id="readout-compare-v" class="telemetry-value" data-testid="readout-compare-v"><span class="num">2.00</span> <span class="unit">m/s</span></span>
+            </div>
+            <div class="telemetry-tile tone-teal">
+              <span class="telemetry-label">周期 <span class="var">T</span></span>
+              <span id="readout-compare-T" class="telemetry-value" data-testid="readout-compare-T"><span class="num">2.00</span> <span class="unit">s</span></span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">波长 <span class="var">λ</span></span>
+              <span id="readout-compare-lambda" class="telemetry-value" data-testid="readout-compare-lambda"><span class="num">4.00</span> <span class="unit">m</span></span>
+            </div>
+            <div class="telemetry-tile tone-amber">
+              <span class="telemetry-label">质点 <span class="var">P</span> 位置 <span class="var">x</span><sub>P</sub></span>
+              <span id="readout-compare-xP" class="telemetry-value" data-testid="readout-compare-xP"><span class="num">2.00</span> <span class="unit">m</span></span>
+            </div>
+            <div class="telemetry-tile tone-amber">
+              <span class="telemetry-label">质点 <span class="var">P</span> 位移 <span class="var">y</span><sub>P</sub></span>
+              <span id="readout-compare-yP" class="telemetry-value" data-testid="readout-compare-yP"><span class="num">+0.00</span> <span class="unit">cm</span></span>
+            </div>
+            <div class="telemetry-tile tone-blue">
+              <span class="telemetry-label">质点 <span class="var">P</span> 振速 <span class="var">v</span><sub>y</sub></span>
+              <span id="readout-compare-vyP" class="telemetry-value" data-testid="readout-compare-vyP"><span class="num">-12.57</span> <span class="unit">cm/s</span></span>
+            </div>
+            <div class="telemetry-tile tone-crimson">
+              <span class="telemetry-label">质点 <span class="var">P</span> 振动方向</span>
+              <span id="readout-compare-dirP" class="telemetry-value" data-testid="readout-compare-dirP">向下振动</span>
+            </div>
+            <div class="telemetry-tile tone-teal tile-wide">
+              <span class="telemetry-label">质点 <span class="var">P</span> 与 <span class="var">Q</span> 相位关系</span>
+              <span id="readout-compare-phase-rel" class="telemetry-value" data-testid="readout-compare-phase-rel">未开启对比质点 <span class="var">Q</span></span>
+            </div>
+          </div>
+
+          <!-- Module 4: Superposition & Standing Wave Telemetry -->
+          <div class="telemetry-group telemetry-grid" data-module="superposition" hidden>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">当前最大位移幅值</span>
+              <span id="readout-sup-peak" class="telemetry-value" data-testid="readout-sup-peak"><span class="num">3.00</span> <span class="unit">cm</span></span>
+            </div>
+            <div class="telemetry-tile tone-teal">
+              <span class="telemetry-label">特征结构 / 波节数</span>
+              <span id="readout-sup-nodes" class="telemetry-value" data-testid="readout-sup-nodes">双脉冲独立传播</span>
+            </div>
+            <div class="telemetry-tile tone-amber">
+              <span class="telemetry-label">中心点位移 <span class="var">y</span><sub class="sub-zh">中</sub></span>
+              <span id="readout-sup-center-y" class="telemetry-value" data-testid="readout-sup-center-y"><span class="num">+0.00</span> <span class="unit">cm</span></span>
+            </div>
+            <div class="telemetry-tile tone-blue">
+              <span class="telemetry-label">中心点速度 <span class="var">v</span><sub>y</sub></span>
+              <span id="readout-sup-center-vy" class="telemetry-value" data-testid="readout-sup-center-vy"><span class="num">+0.00</span> <span class="unit">cm/s</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Control & Pedagogical Rail -->
+      <aside class="control-rail" aria-label="参数设置与情景预设">
+        <section class="rail-card card">
+          <h2 class="rail-heading">典型情景预设</h2>
+          <div id="preset-bar" class="preset-bar" role="group" aria-label="典型情景预设" data-testid="preset-bar"></div>
+        </section>
+
+        <section class="rail-card card">
+          <h2 class="rail-heading">参数与图层控制</h2>
+
+          <!-- Module 1 Controls: SHM -->
+          <div class="controls-group" data-module="shm">
+            <div class="control-block">
+              <div class="seg-group" role="group" aria-label="振子类型">
+                <button type="button" id="shm-mode-spring" class="seg-btn is-active" aria-pressed="true" data-shm-mode="spring" data-testid="shm-mode-spring">弹簧振子</button>
+                <button type="button" id="shm-mode-pendulum" class="seg-btn" aria-pressed="false" data-shm-mode="pendulum" data-testid="shm-mode-pendulum">单摆（小角度）</button>
+              </div>
+            </div>
+
+            <!-- Spring-only sliders -->
+            <div id="shm-spring-controls" class="submode-group" data-submode="spring">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-shm-A">振幅 <span class="var">A</span></label>
+                  <output id="val-shm-A" class="slider-output" for="slider-shm-A">5.0 cm</output>
+                </div>
+                <input type="range" id="slider-shm-A" min="1.0" max="8.0" step="0.1" value="5.0" data-testid="slider-shm-A">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-shm-k">劲度系数 <span class="var">k</span></label>
+                  <output id="val-shm-k" class="slider-output" for="slider-shm-k">16.0 N/m</output>
+                </div>
+                <input type="range" id="slider-shm-k" min="4.0" max="64.0" step="0.5" value="16.0" data-testid="slider-shm-k">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-shm-m">振子质量 <span class="var">m</span></label>
+                  <output id="val-shm-m" class="slider-output" for="slider-shm-m">1.00 kg</output>
+                </div>
+                <input type="range" id="slider-shm-m" min="0.25" max="4.00" step="0.05" value="1.00" data-testid="slider-shm-m">
+              </div>
+            </div>
+
+            <!-- Pendulum-only sliders -->
+            <div id="shm-pendulum-controls" class="submode-group" data-submode="pendulum" hidden>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-shm-l">摆长 <span class="var">l</span></label>
+                  <output id="val-shm-l" class="slider-output" for="slider-shm-l">1.00 m</output>
+                </div>
+                <input type="range" id="slider-shm-l" min="0.25" max="2.50" step="0.05" value="1.00" data-testid="slider-shm-l">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-shm-g">重力加速度 <span class="var">g</span></label>
+                  <output id="val-shm-g" class="slider-output" for="slider-shm-g">9.8 m/s<sup>2</sup></output>
+                </div>
+                <input type="range" id="slider-shm-g" min="1.6" max="20.0" step="0.1" value="9.8" data-testid="slider-shm-g">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-shm-theta">最大摆角 <span class="var">θ</span><sub>m</sub></label>
+                  <output id="val-shm-theta" class="slider-output" for="slider-shm-theta">5.0°</output>
+                </div>
+                <input type="range" id="slider-shm-theta" min="1.0" max="5.0" step="0.1" value="5.0" data-testid="slider-shm-theta">
+              </div>
+
+              <div class="notice-badge">小角度简谐条件：<span class="var">θ</span><sub>m</sub> ≤ 5°</div>
+            </div>
+
+            <!-- Shared Phase Controls -->
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-shm-phi0">初相位 <span class="var">φ</span><sub>0</sub></label>
+                  <output id="val-shm-phi0" class="slider-output" for="slider-shm-phi0">0</output>
+                </div>
+                <input type="range" id="slider-shm-phi0" min="0" max="6.28" step="0.01" value="0" data-testid="slider-shm-phi0">
+              </div>
+              <div class="chip-row" role="group" aria-label="快捷初相位">
+                <button type="button" id="btn-phi-0" class="btn btn-chip" data-phi0="0" data-testid="btn-phi-0">0</button>
+                <button type="button" id="btn-phi-pi2" class="btn btn-chip" data-phi0="pi/2" data-testid="btn-phi-pi2"><span class="var">π</span>/2</button>
+                <button type="button" id="btn-phi-pi" class="btn btn-chip" data-phi0="pi" data-testid="btn-phi-pi"><span class="var">π</span></button>
+                <button type="button" id="btn-phi-3pi2" class="btn btn-chip" data-phi0="3pi/2" data-testid="btn-phi-3pi2">3<span class="var">π</span>/2</button>
+              </div>
+            </div>
+
+            <!-- SHM Overlay Toggles -->
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">参考圆投影</span>
+                <input type="checkbox" id="toggle-shm-refcircle" class="toggle-switch" checked data-testid="toggle-shm-refcircle">
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">矢量箭头 <span class="var">v</span> / <span class="var">a</span> / <span class="var">F</span><sub class="sub-zh">回</sub></span>
+                <input type="checkbox" id="toggle-shm-vectors" class="toggle-switch" checked data-testid="toggle-shm-vectors">
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">同步图像 <span class="var">v</span>-<span class="var">t</span> / <span class="var">a</span>-<span class="var">t</span></span>
+                <input type="checkbox" id="toggle-shm-va-graphs" class="toggle-switch" checked data-testid="toggle-shm-va-graphs">
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">机械能转化 <span class="var">E</span><sub>k</sub> / <span class="var">E</span><sub>p</sub></span>
+                <input type="checkbox" id="toggle-shm-energy" class="toggle-switch" checked data-testid="toggle-shm-energy">
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 2 Controls: Wave Formation -->
+          <div class="controls-group" data-module="wave" hidden>
+            <div class="control-block">
+              <div class="seg-group" role="group" aria-label="波的类型">
+                <button type="button" id="wave-type-transverse" class="seg-btn is-active" aria-pressed="true" data-wave-type="transverse" data-testid="wave-type-transverse">横波</button>
+                <button type="button" id="wave-type-longitudinal" class="seg-btn" aria-pressed="false" data-wave-type="longitudinal" data-testid="wave-type-longitudinal">纵波（疏密波）</button>
+              </div>
+
+              <div class="seg-group" role="group" aria-label="传播状态">
+                <button type="button" id="wave-regime-causal" class="seg-btn is-active" aria-pressed="true" data-wave-regime="causal" data-testid="wave-regime-causal">波源起振</button>
+                <button type="button" id="wave-regime-steady" class="seg-btn" aria-pressed="false" data-wave-regime="steady" data-testid="wave-regime-steady">稳态行波</button>
+              </div>
+
+              <div id="wave-causal-controls" class="submode-group" data-regime-only="causal">
+                <div class="seg-group" role="group" aria-label="波源起振方向">
+                  <button type="button" id="wave-start-up" class="seg-btn is-active" aria-pressed="true" data-start-dir="1" data-testid="wave-start-up">向上起振</button>
+                  <button type="button" id="wave-start-down" class="seg-btn" aria-pressed="false" data-start-dir="-1" data-testid="wave-start-down">向下起振</button>
+                </div>
+              </div>
+
+              <div class="seg-group" role="group" aria-label="波的传播方向">
+                <button type="button" id="wave-dir-right" class="seg-btn is-active" aria-pressed="true" data-wave-dir="1" data-testid="wave-dir-right">向右传播 (+<span class="var">x</span>)</button>
+                <button type="button" id="wave-dir-left" class="seg-btn" aria-pressed="false" data-wave-dir="-1" data-testid="wave-dir-left">向左传播 (-<span class="var">x</span>)</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-section-tag tag-blue">介质决定波速</div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-wave-v">波速 <span class="var">v</span></label>
+                  <output id="val-wave-v" class="slider-output" for="slider-wave-v">2.0 m/s</output>
+                </div>
+                <input type="range" id="slider-wave-v" min="1.0" max="6.0" step="0.1" value="2.0" data-testid="slider-wave-v">
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-section-tag tag-teal">波源决定周期与振幅</div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-wave-T">周期 <span class="var">T</span></label>
+                  <output id="val-wave-T" class="slider-output" for="slider-wave-T">2.0 s</output>
+                </div>
+                <input type="range" id="slider-wave-T" min="0.5" max="4.0" step="0.1" value="2.0" data-testid="slider-wave-T">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-wave-A">振幅 <span class="var">A</span></label>
+                  <output id="val-wave-A" class="slider-output" for="slider-wave-A">3.0 cm</output>
+                </div>
+                <input type="range" id="slider-wave-A" min="1.0" max="6.0" step="0.1" value="3.0" data-testid="slider-wave-A">
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-section-tag tag-amber">追踪质点</div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-wave-probeX">追踪质点 <span class="var">P</span> 位置 <span class="var">x</span><sub>P</sub></label>
+                  <output id="val-wave-probeX" class="slider-output" for="slider-wave-probeX">2.0 m</output>
+                </div>
+                <input type="range" id="slider-wave-probeX" min="0.0" max="10.0" step="0.1" value="2.0" data-testid="slider-wave-probeX">
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">垂直导轨（质点 <span class="op-greek">Δ</span><span class="var">x</span> = 0）</span>
+                <input type="checkbox" id="toggle-wave-rails" class="toggle-switch" checked data-testid="toggle-wave-rails">
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">波长与相位滞后标尺</span>
+                <input type="checkbox" id="toggle-wave-phase-ruler" class="toggle-switch" checked data-testid="toggle-wave-phase-ruler">
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 3 Controls: Dual-Graph Compare -->
+          <div class="controls-group" data-module="compare" hidden>
+            <div class="control-block">
+              <div class="seg-group" role="group" aria-label="波形传播方向（保持当前波形无跳变）">
+                <button type="button" id="compare-dir-right" class="seg-btn is-active" aria-pressed="true" data-compare-dir="1" data-testid="compare-dir-right">向右传播 (+<span class="var">x</span>)</button>
+                <button type="button" id="compare-dir-left" class="seg-btn" aria-pressed="false" data-compare-dir="-1" data-testid="compare-dir-left">向左传播 (-<span class="var">x</span>)</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-section-tag tag-blue">介质与波源参数</div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-compare-v">介质波速 <span class="var">v</span></label>
+                  <output id="val-compare-v" class="slider-output" for="slider-compare-v">2.0 m/s</output>
+                </div>
+                <input type="range" id="slider-compare-v" min="1.0" max="6.0" step="0.1" value="2.0" data-testid="slider-compare-v">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-compare-T">波源周期 <span class="var">T</span></label>
+                  <output id="val-compare-T" class="slider-output" for="slider-compare-T">2.0 s</output>
+                </div>
+                <input type="range" id="slider-compare-T" min="0.5" max="4.0" step="0.1" value="2.0" data-testid="slider-compare-T">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-compare-A">振幅 <span class="var">A</span></label>
+                  <output id="val-compare-A" class="slider-output" for="slider-compare-A">4.0 cm</output>
+                </div>
+                <input type="range" id="slider-compare-A" min="1.0" max="6.0" step="0.1" value="4.0" data-testid="slider-compare-A">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-compare-xP">追踪质点 <span class="var">P</span> 位置 <span class="var">x</span><sub>P</sub></label>
+                  <output id="val-compare-xP" class="slider-output" for="slider-compare-xP">2.0 m</output>
+                </div>
+                <input type="range" id="slider-compare-xP" min="0.0" max="10.0" step="0.1" value="2.0" data-testid="slider-compare-xP">
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-section-tag">振动方向判别图解</div>
+              <div class="toggle-list">
+                <label class="toggle-row">
+                  <span class="toggle-text">微平移法（<span class="var">t</span> + <span class="op-greek">Δ</span><span class="var">t</span> 波形）</span>
+                  <input type="checkbox" id="toggle-method-microshift" class="toggle-switch" checked data-testid="toggle-method-microshift">
+                </label>
+                <label class="toggle-row">
+                  <span class="toggle-text">同侧法（波速与振速同侧）</span>
+                  <input type="checkbox" id="toggle-method-sameside" class="toggle-switch" data-testid="toggle-method-sameside">
+                </label>
+                <label class="toggle-row">
+                  <span class="toggle-text">上下坡法（沿传播方向）</span>
+                  <input type="checkbox" id="toggle-method-slope" class="toggle-switch" data-testid="toggle-method-slope">
+                </label>
+              </div>
+            </div>
+
+            <div id="compare-q-box" class="compare-q-box is-muted">
+              <label class="toggle-row">
+                <span class="toggle-text">显示对比质点 <span class="var">Q</span></span>
+                <input type="checkbox" id="toggle-compare-Q" class="toggle-switch" data-testid="toggle-compare-Q">
+              </label>
+
+              <div class="compare-q-controls">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-compare-xQ">对比质点 <span class="var">Q</span> 位置 <span class="var">x</span><sub>Q</sub></label>
+                    <output id="val-compare-xQ" class="slider-output" for="slider-compare-xQ">4.0 m</output>
+                  </div>
+                  <input type="range" id="slider-compare-xQ" min="0.0" max="10.0" step="0.1" value="4.0" data-testid="slider-compare-xQ">
+                </div>
+
+                <div class="chip-row" role="group" aria-label="快捷设定质点 Q 相位关系">
+                  <button type="button" id="btn-q-inphase" class="btn btn-chip" data-q-target="in_phase" data-testid="btn-q-inphase">同相点</button>
+                  <button type="button" id="btn-q-antiphase" class="btn btn-chip" data-q-target="anti_phase" data-testid="btn-q-antiphase">反相点</button>
+                  <button type="button" id="btn-q-quadrature" class="btn btn-chip" data-q-target="quadrature" data-testid="btn-q-quadrature">正交点</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 4 Controls: Superposition & Standing Wave -->
+          <div class="controls-group" data-module="superposition" hidden>
+            <div class="control-block">
+              <div class="seg-group" role="group" aria-label="叠加演示模式">
+                <button type="button" id="sup-mode-pulses" class="seg-btn is-active" aria-pressed="true" data-sup-mode="pulses" data-testid="sup-mode-pulses">双脉冲叠加</button>
+                <button type="button" id="sup-mode-standing" class="seg-btn" aria-pressed="false" data-sup-mode="standing" data-testid="sup-mode-standing">相干驻波</button>
+              </div>
+
+              <div id="sup-pulses-polarity" class="submode-group" data-sup-only="pulses">
+                <div class="seg-group" role="group" aria-label="脉冲极性">
+                  <button type="button" id="sup-polarity-same" class="seg-btn is-active" aria-pressed="true" data-sup-polarity="1" data-testid="sup-polarity-same">同向脉冲</button>
+                  <button type="button" id="sup-polarity-opposite" class="seg-btn" aria-pressed="false" data-sup-polarity="-1" data-testid="sup-polarity-opposite">反向脉冲</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label id="label-sup-A1" for="slider-sup-A1">脉冲 1 振幅 <span class="var">A</span><sub>1</sub></label>
+                  <output id="val-sup-A1" class="slider-output" for="slider-sup-A1">3.0 cm</output>
+                </div>
+                <input type="range" id="slider-sup-A1" min="1.0" max="5.0" step="0.1" value="3.0" data-testid="slider-sup-A1">
+              </div>
+
+              <div class="submode-group" data-sup-only="pulses">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-sup-A2">脉冲 2 振幅 <span class="var">A</span><sub>2</sub></label>
+                    <output id="val-sup-A2" class="slider-output" for="slider-sup-A2">3.0 cm</output>
+                  </div>
+                  <input type="range" id="slider-sup-A2" min="1.0" max="5.0" step="0.1" value="3.0" data-testid="slider-sup-A2">
+                </div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-sup-v">波速 <span class="var">v</span></label>
+                  <output id="val-sup-v" class="slider-output" for="slider-sup-v">2.0 m/s</output>
+                </div>
+                <input type="range" id="slider-sup-v" min="1.0" max="6.0" step="0.1" value="2.0" data-testid="slider-sup-v">
+              </div>
+
+              <div class="submode-group" data-sup-only="standing" hidden>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-sup-T">周期 <span class="var">T</span></label>
+                    <output id="val-sup-T" class="slider-output" for="slider-sup-T">2.0 s</output>
+                  </div>
+                  <input type="range" id="slider-sup-T" min="0.5" max="4.0" step="0.1" value="2.0" data-testid="slider-sup-T">
+                </div>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">分量波 <span class="var">y</span><sub>1</sub> / <span class="var">y</span><sub>2</sub></span>
+                <input type="checkbox" id="toggle-sup-components" class="toggle-switch" checked data-testid="toggle-sup-components">
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">质点速度矢量 <span class="var">v</span><sub>y</sub></span>
+                <input type="checkbox" id="toggle-sup-velocity" class="toggle-switch" checked data-testid="toggle-sup-velocity">
+              </label>
+              <div class="submode-group" data-sup-only="standing" hidden>
+                <label class="toggle-row">
+                  <span class="toggle-text">驻波包络线与波节/波腹</span>
+                  <input type="checkbox" id="toggle-sup-envelope" class="toggle-switch" checked data-testid="toggle-sup-envelope">
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Keypoints & Misconception Reminders -->
+        <section class="rail-card card keypoints-card">
+          <h2 class="rail-heading">核心规律与易错提醒</h2>
+
+          <ul class="keypoints-list keypoints-group" data-module="shm">
+            <li><strong>回复力定律：</strong>回复力 <span class="var">F</span><sub class="sub-zh">回</sub> = -<span class="var">k</span><span class="var">x</span> 与加速度 <span class="var">a</span> 始终指向平衡位置，振幅 <span class="var">A</span> 决定总机械能 <span class="var">E</span><sub class="sub-zh">总</sub> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span><span class="var">k</span><span class="var">A</span><sup>2</sup>。</li>
+            <li><strong>固有周期性：</strong>弹簧振子周期 <span class="var">T</span> = 2<span class="var">π</span><span class="sqrt"><span class="sqrt-sign" aria-hidden="true">√</span><span class="sqrt-body"><span class="frac"><span class="frac-num"><span class="var">m</span></span><span class="frac-den"><span class="var">k</span></span></span></span></span>，单摆周期 <span class="var">T</span> = 2<span class="var">π</span><span class="sqrt"><span class="sqrt-sign" aria-hidden="true">√</span><span class="sqrt-body"><span class="frac"><span class="frac-num"><span class="var">l</span></span><span class="frac-den"><span class="var">g</span></span></span></span></span>，均与振幅无关。</li>
+            <li><strong>加减速与能量：</strong><span class="var">v</span> 与 <span class="var">a</span> 同向时加速、反向时减速；动能 <span class="var">E</span><sub>k</sub> 与势能 <span class="var">E</span><sub>p</sub> 以 <span class="var">T</span>/2 为周期交替转化。</li>
+          </ul>
+
+          <ul class="keypoints-list keypoints-group" data-module="wave" hidden>
+            <li><strong>质点不随波迁移：</strong>机械波传播振动形式与能量，各质点只在各自平衡位置附近振动，横坐标位移 <span class="op-greek">Δ</span><span class="var">x</span> = 0。</li>
+            <li><strong>因果决定链：</strong>波速 <span class="var">v</span> 由介质决定，周期 <span class="var">T</span> 由波源决定，二者共同确定波长 <span class="var">λ</span> = <span class="var">v</span><span class="var">T</span>。</li>
+            <li><strong>起振一致性：</strong>波源起振模式下，各质点起振方向均与波源初振方向一致，距波源越远滞后时间 <span class="var">s</span>/<span class="var">v</span> 越长。</li>
+          </ul>
+
+          <ul class="keypoints-list keypoints-group" data-module="compare" hidden>
+            <li><strong>双图物理含义：</strong><span class="var">y</span>-<span class="var">x</span> 图是某一时刻全体质点的空间快照，<span class="var">y</span>-<span class="var">t</span> 图是单个质点 <span class="var">P</span> 随时间的位移记录。</li>
+            <li><strong>三种判向法等价：</strong>微平移法、同侧法与上下坡法均对应运动学关系 <span class="var">v</span><sub>y</sub> = -(±<span class="var">v</span>)·(<span class="op-greek">∂</span><span class="var">y</span>/<span class="op-greek">∂</span><span class="var">x</span>)。</li>
+            <li><strong>同相与反相点：</strong>间距为 <span class="var">n</span><span class="var">λ</span> 的质点步调一致（同相），间距为 (<span class="var">n</span> + 1/2)<span class="var">λ</span> 的质点位移与速度始终相反（反相）。</li>
+          </ul>
+
+          <ul class="keypoints-list keypoints-group" data-module="superposition" hidden>
+            <li><strong>叠加与独立传播：</strong>两列波相遇区位移与速度按代数叠加，相遇后彼此穿过，波形与波速保持不变。</li>
+            <li><strong>抵消瞬间的动能：</strong>等幅反向脉冲重合瞬间位移处处为零，但质点速度 <span class="var">v</span><sub>y</sub> 不为零，机械能表现为动能。</li>
+            <li><strong>驻波空间结构：</strong>驻波波节振幅恒为零，相邻波节间距为 <span class="var">λ</span>/2，波腹处最大振幅达到 2<span class="var">A</span>。</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Below-the-Fold Deepening Section (auto-hidden in projection mode) -->
+    <div class="deepening-section">
+      <section class="card compare-table-card" aria-labelledby="compare-table-heading">
+        <h2 id="compare-table-heading" class="section-heading">波动图像与振动图像核心对照表</h2>
+        <div id="compare-table" class="table-scroll" data-testid="compare-table">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">比较维度</th>
+                <th scope="col">波动图像 (<span class="var">y</span>-<span class="var">x</span>)</th>
+                <th scope="col">振动图像 (<span class="var">y</span>-<span class="var">t</span>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">研究对象</th>
+                <td>介质中沿波传播方向排列的大量质点</td>
+                <td>介质中某一选定质点 <span class="var">P</span></td>
+              </tr>
+              <tr>
+                <th scope="row">横轴与纵轴</th>
+                <td>横轴为各质点平衡位置坐标 <span class="var">x</span> (<span class="unit">m</span>)，纵轴为该时刻位移 <span class="var">y</span> (<span class="unit">cm</span>)</td>
+                <td>横轴为时间 <span class="var">t</span> (<span class="unit">s</span>)，纵轴为该质点位移 <span class="var">y</span> (<span class="unit">cm</span>)</td>
+              </tr>
+              <tr>
+                <th scope="row">完整波形对应量</th>
+                <td>相邻两个同相点之间的距离等于一个波长 <span class="var">λ</span></td>
+                <td>完成一次全振动所经历的时间等于一个周期 <span class="var">T</span></td>
+              </tr>
+              <tr>
+                <th scope="row">切线斜率物理意义</th>
+                <td>空间斜率 <span class="frac"><span class="frac-num"><span class="op-greek">∂</span><span class="var">y</span></span><span class="frac-den"><span class="op-greek">∂</span><span class="var">x</span></span></span> 反映波形坡度，结合波速与传播方向可求 <span class="var">v</span><sub>y</sub></td>
+                <td>时间斜率 <span class="frac"><span class="frac-num">d<span class="var">y</span></span><span class="frac-den">d<span class="var">t</span></span></span> 直接等于该质点在该时刻的瞬时振速 <span class="var">v</span><sub>y</sub></td>
+              </tr>
+              <tr>
+                <th scope="row">方向判别方法</th>
+                <td>必须已知波的传播方向，采用微平移法、同侧法或上下坡法判定质点振动方向</td>
+                <td>沿时间 <span class="var">t</span> 增大方向直接观察图像升降趋势，上升向上、下降向下</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="quiz-section" class="card quiz-section" aria-labelledby="quiz-heading" data-testid="quiz-section">
+        <h2 id="quiz-heading" class="section-heading">随堂概念自测</h2>
+        <p class="section-desc">结合上方交互动画检验高频易错点，点击选项查看解析，并可直接跳转至对应实验情景实时验证。</p>
+        <div id="quiz-grid" class="quiz-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Classic Deferred Scripts (Offline Standalone Order) -->
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/math-format.js"></script>
+  <script defer src="js/canvas-utils.js"></script>
+  <script defer src="js/views/shm-view.js"></script>
+  <script defer src="js/views/wave-view.js"></script>
+  <script defer src="js/views/compare-view.js"></script>
+  <script defer src="js/views/superposition-view.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
