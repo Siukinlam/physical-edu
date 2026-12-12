@@ -2119,7 +2119,7 @@ body.projection-mode #btn-jump-compare-table {
 
 .lab-hub-links {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -2168,6 +2168,11 @@ body.projection-mode #btn-jump-compare-table {
   background: linear-gradient(145deg, #0F766E 0%, #0D9488 100%);
 }
 
+.lab-hub-mark-amber {
+  background: linear-gradient(145deg, #B45309 0%, #D97706 100%);
+  font-size: 0.88rem;
+}
+
 .lab-hub-copy {
   display: flex;
   flex-direction: column;
@@ -2198,14 +2203,16 @@ body.projection-mode .btn-lab-link {
   }
 }
 
+@media (max-width: 860px) {
+  .lab-hub-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
   .telemetry-id-6,
   .telemetry-id-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .lab-hub-links {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
