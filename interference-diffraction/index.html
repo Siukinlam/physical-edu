@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>波的干涉与衍射 · 交互可视化实验室</title>
+  <meta name="description" content="高中物理选必一机械波的干涉与衍射交互可视化实验室：双波源二维干涉图样与波程差判别、同频相干条件与拍频漂移、单缝惠更斯衍射与明显衍射条件、障碍物绕射与双缝综合。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="../index.html" class="brand-home-link" title="返回简谐运动与机械波实验室">
+          <span class="brand-mark brand-mark-teal" aria-hidden="true">λ</span>
+          <div class="brand-copy">
+            <span class="brand-title">波的干涉与衍射</span>
+            <span class="brand-badge">物理交互实验室</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="干涉与衍射演示模块">
+        <button type="button" id="tab-interference" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-interference" data-tab="interference" data-testid="tab-interference"><span class="tab-num">1</span> 双波源干涉</button>
+        <button type="button" id="tab-coherence" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-coherence" data-tab="coherence" data-testid="tab-coherence"><span class="tab-num">2</span> 相干条件</button>
+        <button type="button" id="tab-singleSlit" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-singleSlit" data-tab="singleSlit" data-testid="tab-singleSlit"><span class="tab-num">3</span> 单缝衍射</button>
+        <button type="button" id="tab-synthesis" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-synthesis" data-tab="synthesis" data-testid="tab-synthesis"><span class="tab-num">4</span> 障碍物与双缝</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="../index.html" class="btn btn-lab-link" data-testid="link-home-lab" title="切换至简谐运动与机械波专题">
+          <svg class="ui-icon-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="8.5 3 4.5 7 8.5 11"></polyline>
+          </svg>
+          <span>简谐与机械波</span>
+        </a>
+
+        <button type="button" id="btn-drawer-toggle" class="btn btn-chrome btn-drawer-toggle" aria-expanded="false" aria-controls="control-rail" data-testid="btn-drawer-toggle">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="2.5" y1="4.5" x2="13.5" y2="4.5"></line>
+            <circle cx="5.5" cy="4.5" r="1.5" fill="currentColor"></circle>
+            <line x1="2.5" y1="8" x2="13.5" y2="8"></line>
+            <circle cx="10.5" cy="8" r="1.5" fill="currentColor"></circle>
+            <line x1="2.5" y1="11.5" x2="13.5" y2="11.5"></line>
+            <circle cx="7" cy="11.5" r="1.5" fill="currentColor"></circle>
+          </svg>
+          <span class="drawer-toggle-label">展开控制</span>
+        </button>
+
+        <button type="button" id="btn-projection-mode" class="btn btn-chrome" aria-pressed="false" data-testid="btn-projection-mode">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"></rect>
+            <line x1="5.5" y1="13.5" x2="10.5" y2="13.5"></line>
+            <line x1="8" y1="11" x2="8" y2="13.5"></line>
+          </svg>
+          <span>投屏模式</span>
+        </button>
+
+        <button type="button" id="btn-shortcuts-help" class="btn btn-chrome" aria-expanded="false" aria-controls="shortcuts-popover" data-testid="btn-shortcuts-help">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.75" y="3.5" width="12.5" height="9" rx="1.75"></rect>
+            <line x1="4.5" y1="6.5" x2="5.5" y2="6.5"></line>
+            <line x1="7.5" y1="6.5" x2="8.5" y2="6.5"></line>
+            <line x1="10.5" y1="6.5" x2="11.5" y2="6.5"></line>
+            <line x1="5" y1="9.75" x2="11" y2="9.75"></line>
+          </svg>
+          <span>快捷键</span>
+        </button>
+
+        <div id="shortcuts-popover" class="shortcuts-popover" role="dialog" aria-label="键盘快捷键说明" hidden>
+          <div class="shortcuts-header">
+            <h2 class="shortcuts-title">课堂演示快捷键</h2>
+          </div>
+          <ul class="shortcuts-list">
+            <li><span>播放 / 暂停</span><span class="kbd">Space</span></li>
+            <li><span>单步后退 (<span class="var">T</span>/16)</span><span class="kbd">←</span></li>
+            <li><span>单步前进 (<span class="var">T</span>/16)</span><span class="kbd">→</span></li>
+            <li><span>重置当前模块</span><span class="kbd">R</span></li>
+            <li><span>切换模块 1 至 4</span><span class="kbd">1 – 4</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div class="workspace-grid">
+      <!-- Left Stage Column -->
+      <section class="stage-column surface-panel" aria-label="干涉与衍射交互演示舞台">
+        <div class="stage-header">
+          <div class="stage-title-row">
+            <div class="stage-heading-copy">
+              <h1 id="module-title" class="module-title">双波源二维干涉：波程差判别与加强减弱区</h1>
+              <p id="module-subtitle" class="module-subtitle">在波槽中拖动探测质点 P，对比教科书波峰/波谷圆弧、加强减弱双曲线与右侧 P 点实时合成振动</p>
+            </div>
+          </div>
+          <div id="live-formula" class="live-formula-strip" aria-live="off" data-testid="live-formula"></div>
+        </div>
+
+        <div class="stage-viewport">
+          <section id="panel-interference" class="stage-panel" role="tabpanel" aria-labelledby="tab-interference">
+            <div class="canvas-wrap">
+              <canvas id="canvas-interference" class="stage-canvas" aria-label="双波源二维干涉演示画布" data-testid="canvas-interference"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-coherence" class="stage-panel" role="tabpanel" aria-labelledby="tab-coherence" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-coherence" class="stage-canvas" aria-label="相干条件与拍频漂移画布" data-testid="canvas-coherence"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-singleSlit" class="stage-panel" role="tabpanel" aria-labelledby="tab-singleSlit" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-single-slit" class="stage-canvas" aria-label="单缝衍射演示画布" data-testid="canvas-single-slit"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-synthesis" class="stage-panel" role="tabpanel" aria-labelledby="tab-synthesis" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-synthesis" class="stage-canvas" aria-label="障碍物衍射与双缝综合画布" data-testid="canvas-synthesis"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- Global Transport Bar -->
+        <div class="transport-bar" role="region" aria-label="播放控制栏">
+          <div class="transport-group transport-primary-group">
+            <button type="button" id="btn-play-pause" class="btn btn-primary" aria-pressed="true" data-testid="btn-play-pause">暂停</button>
+            <div class="step-pill-group">
+              <button type="button" id="btn-step-back" class="btn btn-step" title="后退 T/16（←）" data-testid="btn-step-back">-<span class="var">T</span>/16</button>
+              <button type="button" id="btn-step-forward" class="btn btn-step" title="前进 T/16（→）" data-testid="btn-step-forward">+<span class="var">T</span>/16</button>
+            </div>
+            <button type="button" id="btn-reset" class="btn btn-ghost" title="重置当前模块（R）" data-testid="btn-reset">重置</button>
+          </div>
+
+          <div class="transport-group" role="group" aria-label="关键时刻跳转">
+            <span class="transport-label">时刻</span>
+            <div class="chip-track">
+              <button type="button" id="btn-jump-0" class="btn btn-chip" data-jump="0">0</button>
+              <button type="button" id="btn-jump-q1" class="btn btn-chip" data-jump="0.25"><span class="var">T</span>/4</button>
+              <button type="button" id="btn-jump-q2" class="btn btn-chip" data-jump="0.5"><span class="var">T</span>/2</button>
+              <button type="button" id="btn-jump-q3" class="btn btn-chip" data-jump="0.75">3<span class="var">T</span>/4</button>
+            </div>
+          </div>
+
+          <div class="transport-group" role="group" aria-label="播放倍速">
+            <span class="transport-label">倍速</span>
+            <div class="chip-track">
+              <button type="button" class="btn btn-chip speed-btn" data-speed="0.25" aria-pressed="false">0.25×</button>
+              <button type="button" class="btn btn-chip speed-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
+              <button type="button" class="btn btn-chip speed-btn is-active" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" class="btn btn-chip speed-btn" data-speed="1.5" aria-pressed="false">1.5×</button>
+            </div>
+          </div>
+
+          <div id="readout-time" class="time-readout" data-testid="readout-time">
+            <span class="math-inline"><span class="var">t</span> <span class="op">=</span> <span class="num">0.00</span> <span class="unit">s</span></span>
+          </div>
+        </div>
+
+        <!-- Unified Live Telemetry Ribbon -->
+        <div class="telemetry-bar" role="region" aria-label="实时物理量读数">
+          <!-- Module 1: Two-Source Interference Telemetry -->
+          <div class="telemetry-group telemetry-ribbon telemetry-id-6" data-module="interference">
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>波程 <span class="var">r</span><sub>1</sub> / <span class="var">r</span><sub>2</sub></span>
+              <span id="readout-int-r" class="telemetry-value" data-testid="readout-int-r">3.72 / 3.72 m</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>波程差 <span class="op-greek">Δ</span><span class="var">r</span></span>
+              <span id="readout-int-deltar" class="telemetry-value" data-testid="readout-int-deltar">0.00 m (0.00λ)</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>合成振幅 <span class="var">A</span><sub>P</sub></span>
+              <span id="readout-int-amp" class="telemetry-value" data-testid="readout-int-amp">4.00 cm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-slate"></span>瞬时位移 <span class="var">y</span><sub>P</sub></span>
+              <span id="readout-int-y" class="telemetry-value" data-testid="readout-int-y">+0.00 cm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span><span class="var">S</span><sub>1</sub><span class="var">S</span><sub>2</sub> 连线点数</span>
+              <span id="readout-int-counts" class="telemetry-value" data-testid="readout-int-counts">加强 5 / 减弱 6</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-crimson"></span>质点 <span class="var">P</span> 干涉性质</span>
+              <span id="readout-int-zone" class="telemetry-value" data-testid="readout-int-zone">振动加强点</span>
+            </div>
+          </div>
+
+          <!-- Module 2: Coherence Telemetry -->
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="coherence" hidden>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>双源频率 <span class="var">f</span><sub>1</sub> / <span class="var">f</span><sub>2</sub></span>
+              <span id="readout-coh-freqs" class="telemetry-value">0.60 / 0.60 Hz</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-crimson"></span>频率差 <span class="op-greek">Δ</span><span class="var">f</span>（拍频）</span>
+              <span id="readout-coh-df" class="telemetry-value">0.00 Hz</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span><span class="var">P</span> 点瞬时振幅包络</span>
+              <span id="readout-coh-env" class="telemetry-value">4.00 cm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>干涉图样稳定性</span>
+              <span id="readout-coh-status" class="telemetry-value">稳定相干干涉</span>
+            </div>
+          </div>
+
+          <!-- Module 3: Single-Slit Diffraction Telemetry -->
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="singleSlit" hidden>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>波长缝宽比 <span class="var">λ</span>/<span class="var">a</span></span>
+              <span id="readout-ss-ratio" class="telemetry-value" data-testid="readout-ss-ratio">1.33</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-slate"></span>一级衍射半角 <span class="var">θ</span><sub>1</sub></span>
+              <span id="readout-ss-angle" class="telemetry-value">全向扩散（90°）</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>阴影区绕射能量占比</span>
+              <span id="readout-ss-shadow" class="telemetry-value" data-testid="readout-ss-shadow">78.2%</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>衍射明显程度判定</span>
+              <span id="readout-ss-regime" class="telemetry-value" data-testid="readout-ss-regime">明显衍射（λ ≳ a）</span>
+            </div>
+          </div>
+
+          <!-- Module 4: Obstacle & Double-Slit Telemetry -->
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="synthesis" hidden>
+            <div class="telemetry-cell">
+              <span id="readout-syn-m1-label" class="telemetry-label"><span class="sem-dot dot-cobalt"></span>波长与障碍物比 <span class="var">λ</span>/<span class="var">b</span></span>
+              <span id="readout-syn-m1" class="telemetry-value">1.29</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="readout-syn-m2-label" class="telemetry-label"><span class="sem-dot dot-teal"></span>阴影区波幅穿透率</span>
+              <span id="readout-syn-m2" class="telemetry-value">74.0%</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="readout-syn-m3-label" class="telemetry-label"><span class="sem-dot dot-slate"></span>尺度参数 (<span class="var">b</span> / <span class="var">λ</span>)</span>
+              <span id="readout-syn-m3" class="telemetry-value">1.4 / 1.8 m</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>波动特征判定</span>
+              <span id="readout-syn-status" class="telemetry-value">明显绕射</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cohesive Right Inspector Rail -->
+      <aside id="control-rail" class="control-rail surface-panel" aria-label="参数设置与情景预设">
+        <div class="drawer-header">
+          <span class="drawer-title">参数与情景控制</span>
+          <button type="button" id="btn-drawer-close" class="btn btn-icon-close" aria-label="收起控制面板">
+            <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="4" x2="12" y2="12"></line>
+              <line x1="12" y1="4" x2="4" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+
+        <section class="rail-section">
+          <h2 class="rail-heading">典型情景预设</h2>
+          <div id="preset-bar" class="preset-bar" role="group" aria-label="典型情景预设" data-testid="preset-bar"></div>
+        </section>
+
+        <section class="rail-section">
+          <h2 class="rail-heading">参数与图层控制</h2>
+
+          <!-- Module 1 Controls: Two-Source Interference -->
+          <div class="controls-group" data-module="interference">
+            <div class="control-block seg-stack">
+              <div class="seg-group" role="group" aria-label="双波源初相位关系">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-int-phase="inphase">同相波源 (<span class="op-greek">Δ</span><span class="var">φ</span><sub>0</sub>=0)</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-int-phase="antiphase">反相波源 (<span class="op-greek">Δ</span><span class="var">φ</span><sub>0</sub>=<span class="var">π</span>)</button>
+              </div>
+              <div class="seg-group" role="group" aria-label="波场可视化模式">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-int-display="wave">瞬时波面图</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-int-display="amplitude">振幅分布热图</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-int-lambda">波长 <span class="var">λ</span></label>
+                  <output id="val-int-lambda" class="slider-output" for="slider-int-lambda">2.0 m</output>
+                </div>
+                <input type="range" id="slider-int-lambda" min="0.8" max="4.0" step="0.1" value="2.0">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-int-d">波源间距 <span class="var">d</span></label>
+                  <output id="val-int-d" class="slider-output" for="slider-int-d">6.0 m</output>
+                </div>
+                <input type="range" id="slider-int-d" min="2.0" max="9.6" step="0.2" value="6.0">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-int-T">波源周期 <span class="var">T</span></label>
+                  <output id="val-int-T" class="slider-output" for="slider-int-T">1.6 s</output>
+                </div>
+                <input type="range" id="slider-int-T" min="0.8" max="3.2" step="0.1" value="1.6">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-int-A2"><span class="var">S</span><sub>2</sub> 振幅 <span class="var">A</span><sub>2</sub>（<span class="var">A</span><sub>1</sub>=2.0 cm）</label>
+                  <output id="val-int-A2" class="slider-output" for="slider-int-A2">2.0 cm</output>
+                </div>
+                <input type="range" id="slider-int-A2" min="0.5" max="2.5" step="0.1" value="2.0">
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="control-subhead"><span class="sem-dot dot-amber"></span>快捷定位探测质点 <span class="var">P</span></span>
+              <div class="chip-row" role="group" aria-label="快捷定位探针">
+                <button type="button" class="btn btn-chip-soft" data-probe-jump="center">中垂线 (<span class="op-greek">Δ</span><span class="var">r</span>=0)</button>
+                <button type="button" class="btn btn-chip-soft" data-probe-jump="half"><span class="op-greek">Δ</span><span class="var">r</span>=<span class="var">λ</span>/2</button>
+                <button type="button" class="btn btn-chip-soft" data-probe-jump="one"><span class="op-greek">Δ</span><span class="var">r</span>=<span class="var">λ</span></button>
+                <button type="button" class="btn btn-chip-soft" data-probe-jump="mid"><span class="var">S</span><sub>1</sub><span class="var">S</span><sub>2</sub>中点</button>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">教科书波峰(实线) / 波谷(虚线)</span>
+                <input type="checkbox" id="toggle-int-wavefronts" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">加强(青实) / 减弱(红虚) 双曲线</span>
+                <input type="checkbox" id="toggle-int-hyperbolas" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">波程连线 <span class="var">r</span><sub>1</sub>, <span class="var">r</span><sub>2</sub> 与标尺</span>
+                <input type="checkbox" id="toggle-int-rays" class="toggle-switch" checked>
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 2 Controls: Coherence -->
+          <div class="controls-group" data-module="coherence" hidden>
+            <div class="control-block seg-stack">
+              <div class="seg-group" role="group" aria-label="相干条件模式">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-coh-mode="coherent">同频相干 (<span class="var">f</span><sub>1</sub>=<span class="var">f</span><sub>2</sub>)</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-coh-mode="incoherent">异频非相干 (<span class="var">f</span><sub>1</sub>≠<span class="var">f</span><sub>2</sub>)</button>
+              </div>
+              <div class="seg-group" role="group" aria-label="相干场视图">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-coh-display="wave">瞬时波面</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-coh-display="average">时间平均振幅</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-coh-f1">波源 <span class="var">S</span><sub>1</sub> 频率 <span class="var">f</span><sub>1</sub></label>
+                  <output id="val-coh-f1" class="slider-output" for="slider-coh-f1">0.60 Hz</output>
+                </div>
+                <input type="range" id="slider-coh-f1" min="0.35" max="1.20" step="0.02" value="0.60">
+              </div>
+
+              <div id="coh-f2-row" class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-coh-f2">波源 <span class="var">S</span><sub>2</sub> 频率 <span class="var">f</span><sub>2</sub></label>
+                  <output id="val-coh-f2" class="slider-output" for="slider-coh-f2">0.60 Hz</output>
+                </div>
+                <input type="range" id="slider-coh-f2" min="0.35" max="1.20" step="0.02" value="0.60">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-coh-phi">初相位差 <span class="op-greek">Δ</span><span class="var">φ</span><sub>0</sub></label>
+                  <output id="val-coh-phi" class="slider-output" for="slider-coh-phi">0</output>
+                </div>
+                <input type="range" id="slider-coh-phi" min="0" max="6.28" step="0.01" value="0">
+              </div>
+              <div class="chip-row" role="group" aria-label="快捷相位差">
+                <button type="button" class="btn btn-chip-soft" data-coh-phi="0">0</button>
+                <button type="button" class="btn btn-chip-soft" data-coh-phi="pi/2"><span class="var">π</span>/2</button>
+                <button type="button" class="btn btn-chip-soft" data-coh-phi="pi"><span class="var">π</span></button>
+                <button type="button" class="btn btn-chip-soft" data-coh-phi="3pi/2">3<span class="var">π</span>/2</button>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-coh-v">介质波速 <span class="var">v</span></label>
+                  <output id="val-coh-v" class="slider-output" for="slider-coh-v">1.6 m/s</output>
+                </div>
+                <input type="range" id="slider-coh-v" min="1.0" max="2.8" step="0.1" value="1.6">
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 3 Controls: Single-Slit Diffraction -->
+          <div class="controls-group" data-module="singleSlit" hidden>
+            <div class="control-block">
+              <div class="seg-group" role="group" aria-label="单缝波场视图">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-ss-display="wave">瞬时波面图</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-ss-display="amplitude">振幅分布热图</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-ss-a">单缝宽度 <span class="var">a</span></label>
+                  <output id="val-ss-a" class="slider-output" for="slider-ss-a">1.5 m</output>
+                </div>
+                <input type="range" id="slider-ss-a" min="0.4" max="6.0" step="0.1" value="1.5">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-ss-lambda">入射波长 <span class="var">λ</span></label>
+                  <output id="val-ss-lambda" class="slider-output" for="slider-ss-lambda">2.0 m</output>
+                </div>
+                <input type="range" id="slider-ss-lambda" min="0.6" max="3.6" step="0.1" value="2.0">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-ss-T">波源周期 <span class="var">T</span></label>
+                  <output id="val-ss-T" class="slider-output" for="slider-ss-T">1.6 s</output>
+                </div>
+                <input type="range" id="slider-ss-T" min="0.8" max="3.2" step="0.1" value="1.6">
+              </div>
+            </div>
+
+            <div class="notice-badge">明显衍射条件：缝宽 <span class="var">a</span> ≲ 波长 <span class="var">λ</span>（<span class="var">λ</span>/<span class="var">a</span> 越大越明显）</div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">几何阴影区参考虚线</span>
+                <input type="checkbox" id="toggle-ss-shadow" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">惠更斯子波源与次波弧</span>
+                <input type="checkbox" id="toggle-ss-huygens" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">右侧观察屏振幅分布 <span class="var">A</span>(<span class="var">y</span>)</span>
+                <input type="checkbox" id="toggle-ss-screen" class="toggle-switch" checked>
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 4 Controls: Obstacle & Double-Slit Synthesis -->
+          <div class="controls-group" data-module="synthesis" hidden>
+            <div class="control-block seg-stack">
+              <div class="seg-group" role="group" aria-label="综合实验模式">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-syn-submode="obstacle">障碍物衍射</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-syn-submode="doubleSlit">双缝综合（衍射+干涉）</button>
+              </div>
+              <div class="seg-group" role="group" aria-label="波场视图">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-syn-display="wave">瞬时波面图</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-syn-display="amplitude">振幅分布热图</button>
+              </div>
+            </div>
+
+            <div id="syn-obstacle-controls" class="submode-group">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-syn-b">障碍物宽度 <span class="var">b</span></label>
+                  <output id="val-syn-b" class="slider-output" for="slider-syn-b">1.4 m</output>
+                </div>
+                <input type="range" id="slider-syn-b" min="0.4" max="5.6" step="0.1" value="1.4">
+              </div>
+            </div>
+
+            <div id="syn-double-controls" class="submode-group" hidden>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-syn-a">单缝宽度 <span class="var">a</span></label>
+                  <output id="val-syn-a" class="slider-output" for="slider-syn-a">0.9 m</output>
+                </div>
+                <input type="range" id="slider-syn-a" min="0.4" max="2.2" step="0.1" value="0.9">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-syn-d">双缝中心间距 <span class="var">d</span></label>
+                  <output id="val-syn-d" class="slider-output" for="slider-syn-d">3.4 m</output>
+                </div>
+                <input type="range" id="slider-syn-d" min="1.6" max="6.2" step="0.1" value="3.4">
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-syn-lambda">入射波长 <span class="var">λ</span></label>
+                  <output id="val-syn-lambda" class="slider-output" for="slider-syn-lambda">1.8 m</output>
+                </div>
+                <input type="range" id="slider-syn-lambda" min="0.6" max="3.2" step="0.1" value="1.8">
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">几何阴影与中轴参考线</span>
+                <input type="checkbox" id="toggle-syn-shadow" class="toggle-switch" checked>
+              </label>
+              <label id="syn-envelope-row" class="toggle-row" hidden>
+                <span class="toggle-text">叠加单缝衍射包络虚线</span>
+                <input type="checkbox" id="toggle-syn-envelope" class="toggle-switch" checked>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Collapsible Core Keypoints Accordion -->
+        <details class="rail-section keypoints-card keypoints-accordion" open>
+          <summary class="rail-accordion-summary">
+            <h2 class="rail-heading-inline">本模块核心物理规律</h2>
+            <svg class="accordion-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
+            </svg>
+          </summary>
+
+          <div class="keypoints-body">
+            <ul class="keypoints-list keypoints-group" data-module="interference">
+              <li><strong>波程差判据：</strong>同相双源满足 <span class="op-greek">Δ</span><span class="var">r</span> = <span class="var">kλ</span> 时振动加强，满足 (<span class="var">k</span> + 1/2)<span class="var">λ</span> 时减弱；反相双源则恰好相反。</li>
+              <li><strong>加强 ≠ 停在波峰：</strong>加强点以最大振幅 <span class="var">A</span><sub>1</sub> + <span class="var">A</span><sub>2</sub> 做简谐运动，位移仍周期性经过零点与波谷。</li>
+              <li><strong>减弱 ≠ 一定静止：</strong>减弱点振幅为 |<span class="var">A</span><sub>1</sub> − <span class="var">A</span><sub>2</sub>|，仅在两列波等幅时才始终静止。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="coherence" hidden>
+              <li><strong>稳定干涉三条件：</strong>频率相同（<span class="var">f</span><sub>1</sub> = <span class="var">f</span><sub>2</sub>）、相位差恒定（<span class="op-greek">Δ</span><span class="var">φ</span> = 常量）、振动方向相同。</li>
+              <li><strong>恒定相差只平移不破坏：</strong>若同频但初相差 <span class="op-greek">Δ</span><span class="var">φ</span><sub>0</sub> ≠ 0，稳定干涉双曲线仍清晰形成，只是整体发生位置偏移。</li>
+              <li><strong>异频波拍频漂移：</strong><span class="var">f</span><sub>1</sub> ≠ <span class="var">f</span><sub>2</sub> 时两波依然遵循叠加原理，但强弱区不断移动，无法形成稳定图样。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="singleSlit" hidden>
+              <li><strong>惠更斯原理直觉：</strong>波前上缝口内的每一点都可视为新的次级子波源，它们向前发射的柱面子波叠加出绕射波面。</li>
+              <li><strong>明显衍射条件：</strong>孔或缝宽比波长小或与波长相当（<span class="var">a</span> ≲ <span class="var">λ</span>）时，波显著绕入几何阴影区。</li>
+              <li><strong>始终存在衍射：</strong>即使 <span class="var">a</span> ≫ <span class="var">λ</span>，波仍会发生衍射，只是绕射角很小，近似沿直线传播。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="synthesis" hidden>
+              <li><strong>闻其声不见其人：</strong>声波波长（米级）与墙体门窗相近而明显绕射，可见光波长极短（百纳米级）几乎直线传播。</li>
+              <li><strong>巴比涅互补视角：</strong>障碍物后方波场等价于自由平面波减去同等宽度的单缝绕射波，尺度越小阴影越快合拢。</li>
+              <li><strong>双缝统一图景：</strong>每条窄缝先发生衍射使波展宽交叠，随后两束相干波叠加形成受单缝衍射包络调制的干涉条纹。</li>
+            </ul>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <!-- Below-the-Fold Collapsible Reference & Self-Check Drawer -->
+    <div class="deepening-section">
+      <details id="deepening-drawer" class="deepening-drawer surface-panel">
+        <summary class="deepening-summary">
+          <div class="deepening-summary-copy">
+            <span class="deepening-title">干涉 vs 衍射核心对照表与随堂概念自测</span>
+            <span class="deepening-meta">波动特有现象深度辨析 · 8 道高频易错微测（支持一键跳转动画验证）</span>
+          </div>
+          <span class="deepening-pill">
+            <span class="deepening-pill-open">展开参考</span>
+            <span class="deepening-pill-close">收起参考</span>
+            <svg class="accordion-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
+            </svg>
+          </span>
+        </summary>
+
+        <div class="deepening-body">
+          <section class="compare-table-card" aria-labelledby="compare-table-heading">
+            <h2 id="compare-table-heading" class="section-heading">机械波的干涉与衍射核心对照表</h2>
+            <div class="table-scroll">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">比较维度</th>
+                    <th scope="col">波的干涉 (Interference)</th>
+                    <th scope="col">波的衍射 (Diffraction)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">物理定义</th>
+                    <td>两列或多列相干波相遇叠加，空间中某些区域振动始终加强、某些区域始终减弱的稳定图样</td>
+                    <td>波在传播过程中遇到孔、缝或障碍物时，偏离直线传播路径绕到阴影区域继续传播的现象</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">产生 / 明显条件</th>
+                    <td><strong>稳定干涉必要条件：</strong>频率相同（<span class="var">f</span><sub>1</sub> = <span class="var">f</span><sub>2</sub>）、相位差恒定、振动方向相同</td>
+                    <td><strong>明显衍射条件：</strong>障碍物或缝/孔尺寸比波长小或与波长相当（<span class="var">a</span> ≲ <span class="var">λ</span> 或 <span class="var">b</span> ≲ <span class="var">λ</span>）</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">核心定量判据</th>
+                    <td>同相源：<span class="op-greek">Δ</span><span class="var">r</span> = <span class="var">kλ</span> 加强，(<span class="var">k</span>+1/2)<span class="var">λ</span> 减弱；反相源恰好相反；振幅范围 |<span class="var">A</span><sub>1</sub>−<span class="var">A</span><sub>2</sub>| ~ <span class="var">A</span><sub>1</sub>+<span class="var">A</span><sub>2</sub></td>
+                    <td>比值 <span class="var">λ</span>/<span class="var">a</span> 决定绕射展宽程度；当 <span class="var">λ</span> &lt; <span class="var">a</span> 时一级衍射半角满足 sin<span class="var">θ</span><sub>1</sub> = <span class="var">λ</span>/<span class="var">a</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">高频易错陷阱</th>
+                    <td>加强点并非一直停在波峰；两列波不等幅时减弱点并非静止；异频波仍满足叠加但无稳定干涉</td>
+                    <td><span class="var">a</span> ≫ <span class="var">λ</span> 时并非「不发生衍射」，而是衍射极不明显，波近似沿直线传播</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">内在统一联系</th>
+                    <td colspan="2">二者均为<strong>波所特有的现象</strong>，本质上都源于<strong>波的叠加原理</strong>（衍射可视为波前上无穷多惠更斯次级子波的相干叠加；双缝实验则是单缝衍射与双束干涉的共同结果）。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="quiz-section" class="quiz-section" aria-labelledby="quiz-heading">
+            <h2 id="quiz-heading" class="section-heading">随堂概念自测</h2>
+            <p class="section-desc">点击选项立即查看易错辨析，并可一键切换至上方对应实验情景实时验证物理规律。</p>
+            <div id="quiz-grid" class="quiz-grid"></div>
+          </section>
+        </div>
+      </details>
+
+      <!-- Studio Lab Series Cross-Navigation Strip -->
+      <nav class="lab-hub-strip surface-panel" aria-label="物理交互实验室系列专题导航">
+        <span class="lab-hub-label">物理交互实验室 · 系列专题</span>
+        <div class="lab-hub-links">
+          <a href="../index.html" class="lab-hub-card">
+            <span class="lab-hub-mark">ω</span>
+            <span class="lab-hub-copy">
+              <strong>专题一：简谐运动与机械波</strong>
+              <span>弹簧振子与单摆 · 机械波形成 · 双图辨析 · 叠加与驻波</span>
+            </span>
+          </a>
+          <a href="index.html" class="lab-hub-card is-current" aria-current="page">
+            <span class="lab-hub-mark lab-hub-mark-teal">λ</span>
+            <span class="lab-hub-copy">
+              <strong>专题二：波的干涉与衍射（当前）</strong>
+              <span>双波源二维干涉 · 相干条件 · 单缝惠更斯衍射 · 障碍物与双缝综合</span>
+            </span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </main>
+
+  <!-- Classic Deferred Scripts (Offline Standalone Order) -->
+  <script defer src="../js/math-format.js"></script>
+  <script defer src="../js/canvas-utils.js"></script>
+  <script defer src="js/id-physics.js"></script>
+  <script defer src="js/id-math-format.js"></script>
+  <script defer src="js/id-data.js"></script>
+  <script defer src="js/id-tank-renderer.js"></script>
+  <script defer src="js/id-views/interference-view.js"></script>
+  <script defer src="js/id-views/coherence-view.js"></script>
+  <script defer src="js/id-views/single-slit-view.js"></script>
+  <script defer src="js/id-views/synthesis-view.js"></script>
+  <script defer src="js/id-app.js"></script>
+</body>
+</html>
