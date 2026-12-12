@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>杨氏双缝干涉 · 交互可视化实验室</title>
+  <meta name="description" content="高中物理选必一杨氏双缝干涉交互可视化实验室：光程差与等间距条纹 Δx=(l/d)λ、真实31波长白光彩色干涉、螺旋测微器测波长实验与未知滤光片盲测、单缝衍射包络与缺级辨析。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="../index.html" class="brand-home-link" title="返回物理交互实验室首页">
+          <span class="brand-mark brand-mark-cobalt" aria-hidden="true">Δx</span>
+          <div class="brand-copy">
+            <span class="brand-title">杨氏双缝干涉</span>
+            <span class="brand-badge">光学交互实验室</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="双缝干涉演示模块">
+        <button type="button" id="tab-bench" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-bench" data-tab="bench" data-testid="tab-bench"><span class="tab-num">1</span> 光路与光程差</button>
+        <button type="button" id="tab-spectrum" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-spectrum" data-tab="spectrum" data-testid="tab-spectrum"><span class="tab-num">2</span> 色光与白光干涉</button>
+        <button type="button" id="tab-measure" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-measure" data-tab="measure" data-testid="tab-measure"><span class="tab-num">3</span> 测波长实验</button>
+        <button type="button" id="tab-envelope" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-envelope" data-tab="envelope" data-testid="tab-envelope"><span class="tab-num">4</span> 包络与单缝对比</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-lab-switcher" class="btn btn-lab-link" aria-expanded="false" aria-controls="lab-switcher-popover" data-testid="btn-lab-switcher">
+          <span>切换专题</span>
+          <svg class="ui-icon-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
+          </svg>
+        </button>
+
+        <div id="lab-switcher-popover" class="lab-switcher-popover" role="menu" aria-label="切换物理交互专题" hidden>
+          <div class="shortcuts-header">
+            <h2 class="shortcuts-title">物理交互实验室 · 系列专题</h2>
+          </div>
+          <div class="lab-switcher-list">
+            <a href="../index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark">ω</span>
+              <span class="lab-switcher-copy">
+                <strong>专题一：简谐运动与机械波</strong>
+                <span>弹簧振子 · 机械波 · 双图辨析 · 驻波</span>
+              </span>
+            </a>
+            <a href="../interference-diffraction/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-teal">λ</span>
+              <span class="lab-switcher-copy">
+                <strong>专题二：波的干涉与衍射</strong>
+                <span>二维水波干涉 · 相干条件 · 单缝/障碍物衍射</span>
+              </span>
+            </a>
+            <a href="../total-internal-reflection/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-amber">θc</span>
+              <span class="lab-switcher-copy">
+                <strong>专题三：三维光学与全反射</strong>
+                <span>斯涅耳窗 · 全反射棱镜 · 光导纤维 · 色散</span>
+              </span>
+            </a>
+            <a href="index.html" class="lab-switcher-item is-current" role="menuitem" aria-current="page">
+              <span class="lab-hub-mark lab-hub-mark-cobalt">Δx</span>
+              <span class="lab-switcher-copy">
+                <strong>专题四：杨氏双缝干涉（当前）</strong>
+                <span>光学条纹 · 白光色散 · 测波长实验 · 衍射包络</span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <button type="button" id="btn-drawer-toggle" class="btn btn-chrome btn-drawer-toggle" aria-expanded="false" aria-controls="control-rail" data-testid="btn-drawer-toggle">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="2.5" y1="4.5" x2="13.5" y2="4.5"></line>
+            <circle cx="5.5" cy="4.5" r="1.5" fill="currentColor"></circle>
+            <line x1="2.5" y1="8" x2="13.5" y2="8"></line>
+            <circle cx="10.5" cy="8" r="1.5" fill="currentColor"></circle>
+            <line x1="2.5" y1="11.5" x2="13.5" y2="11.5"></line>
+            <circle cx="7" cy="11.5" r="1.5" fill="currentColor"></circle>
+          </svg>
+          <span class="drawer-toggle-label">展开控制</span>
+        </button>
+
+        <button type="button" id="btn-projection-mode" class="btn btn-chrome" aria-pressed="false" data-testid="btn-projection-mode">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"></rect>
+            <line x1="5.5" y1="13.5" x2="10.5" y2="13.5"></line>
+            <line x1="8" y1="11" x2="8" y2="13.5"></line>
+          </svg>
+          <span>投屏模式</span>
+        </button>
+
+        <button type="button" id="btn-shortcuts-help" class="btn btn-chrome" aria-expanded="false" aria-controls="shortcuts-popover" data-testid="btn-shortcuts-help">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.75" y="3.5" width="12.5" height="9" rx="1.75"></rect>
+            <line x1="4.5" y1="6.5" x2="5.5" y2="6.5"></line>
+            <line x1="7.5" y1="6.5" x2="8.5" y2="6.5"></line>
+            <line x1="10.5" y1="6.5" x2="11.5" y2="6.5"></line>
+            <line x1="5" y1="9.75" x2="11" y2="9.75"></line>
+          </svg>
+          <span>快捷键</span>
+        </button>
+
+        <div id="shortcuts-popover" class="shortcuts-popover" role="dialog" aria-label="键盘快捷键说明" hidden>
+          <div class="shortcuts-header">
+            <h2 class="shortcuts-title">课堂演示快捷键</h2>
+          </div>
+          <ul class="shortcuts-list">
+            <li><span>切换模块 1 至 4</span><span class="kbd">1 – 4</span></li>
+            <li><span>模块 1 播放/暂停光波</span><span class="kbd">Space</span></li>
+            <li><span>模块 3 测微器微调 ±0.01 mm</span><span class="kbd">← / →</span></li>
+            <li><span>模块 3 测微器粗调 ±0.05 mm</span><span class="kbd">Shift + ←/→</span></li>
+            <li><span>重置当前模块</span><span class="kbd">R</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div class="workspace-grid">
+      <!-- Left Stage Column -->
+      <section class="stage-column surface-panel" aria-label="杨氏双缝干涉交互演示舞台">
+        <div class="stage-header">
+          <div class="stage-title-row">
+            <div class="stage-heading-copy">
+              <h1 id="module-title" class="module-title">杨氏双缝光路与光程差：等间距条纹 Δx = (l/d)λ</h1>
+              <p id="module-subtitle" class="module-subtitle">在右侧观察屏拖动探测点 P，直观查看 d sinθ 光程差构造、介质折射率压缩与上缝插玻璃片平移效应</p>
+            </div>
+            <div class="stage-quick-actions">
+              <button type="button" id="btn-anim-toggle" class="btn btn-subtle-pill" aria-pressed="true">暂停光波</button>
+              <button type="button" id="btn-reset" class="btn btn-subtle-pill" title="重置当前模块（R）">重置</button>
+            </div>
+          </div>
+          <div id="live-formula" class="live-formula-strip" aria-live="off" data-testid="live-formula"></div>
+        </div>
+
+        <div class="stage-viewport">
+          <section id="panel-bench" class="stage-panel" role="tabpanel" aria-labelledby="tab-bench">
+            <div class="canvas-wrap">
+              <canvas id="canvas-ds-bench" class="stage-canvas" aria-label="杨氏双缝光路与观察屏画布" data-testid="canvas-ds-bench"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-spectrum" class="stage-panel" role="tabpanel" aria-labelledby="tab-spectrum" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-ds-spectrum" class="stage-canvas" aria-label="色光对比与白光干涉画布" data-testid="canvas-ds-spectrum"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-measure" class="stage-panel" role="tabpanel" aria-labelledby="tab-measure" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-ds-measure" class="stage-canvas" aria-label="测波长实验目镜与螺旋测微器画布" data-testid="canvas-ds-measure"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-envelope" class="stage-panel" role="tabpanel" aria-labelledby="tab-envelope" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-ds-envelope" class="stage-canvas" aria-label="双缝衍射包络与单缝对比画布" data-testid="canvas-ds-envelope"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- Unified Live Telemetry Ribbon -->
+        <div class="telemetry-bar" role="region" aria-label="实时光学读数">
+          <!-- Module 1: Optical Bench Telemetry -->
+          <div class="telemetry-group telemetry-ribbon telemetry-id-6" data-module="bench">
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>相邻亮纹间距 <span class="op-greek">Δ</span><span class="var">x</span></span>
+              <span id="readout-bench-dx" class="telemetry-value" data-testid="readout-bench-dx">2.11 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>探测点坐标 <span class="var">x</span><sub>P</sub></span>
+              <span id="readout-bench-xp" class="telemetry-value">+2.11 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>有效光程差 <span class="op-greek">Δ</span><span class="var">r</span></span>
+              <span id="readout-bench-dr" class="telemetry-value">1.00 λ₀</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-slate"></span>相对光强 <span class="var">I</span><sub>P</sub>/<span class="var">I</span><sub>0</sub></span>
+              <span id="readout-bench-int" class="telemetry-value">100%</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>介质内波长 <span class="var">λ</span><sub>n</sub></span>
+              <span id="readout-bench-lameff" class="telemetry-value">633 nm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-crimson"></span><span class="var">P</span> 点条纹性质</span>
+              <span id="readout-bench-zone" class="telemetry-value" data-testid="readout-bench-zone">第 1 级亮纹</span>
+            </div>
+          </div>
+
+          <!-- Module 2: Spectrum Telemetry -->
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="spectrum" hidden>
+            <div class="telemetry-cell">
+              <span id="readout-spec-dx1-label" class="telemetry-label"><span class="sem-dot dot-cobalt"></span>紫光间距 <span class="op-greek">Δ</span><span class="var">x</span><sub class="sub-zh">紫</sub></span>
+              <span id="readout-spec-dx1" class="telemetry-value">1.31 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="readout-spec-dx2-label" class="telemetry-label"><span class="sem-dot dot-crimson"></span>红光间距 <span class="op-greek">Δ</span><span class="var">x</span><sub class="sub-zh">红</sub></span>
+              <span id="readout-spec-dx2" class="telemetry-value">2.03 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>标尺位置 <span class="var">x</span></span>
+              <span id="readout-spec-cursor" class="telemetry-value">+1.80 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>当前条纹特征</span>
+              <span id="readout-spec-desc" class="telemetry-value">彩色条纹区（内紫、外红）</span>
+            </div>
+          </div>
+
+          <!-- Module 3: Wavelength Measurement Telemetry -->
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="measure" hidden>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>测微器实时读数 <span class="var">a</span></span>
+              <span id="readout-ms-reticle" class="telemetry-value" data-testid="readout-ms-reticle">4.500 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-slate"></span>测得条纹间距 <span class="op-greek">Δ</span><span class="var">x</span></span>
+              <span id="readout-ms-dx" class="telemetry-value">待记录 a₁ / a₂</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>测得波长 <span class="var">λ</span><sub class="sub-zh">测</sub></span>
+              <span id="readout-ms-lam" class="telemetry-value" data-testid="readout-ms-lam">—</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>相对误差与真值</span>
+              <span id="readout-ms-err" class="telemetry-value">真值 589 nm</span>
+            </div>
+          </div>
+
+          <!-- Module 4: Diffraction Envelope Telemetry -->
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="envelope" hidden>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>干涉间距 <span class="op-greek">Δ</span><span class="var">x</span> = <span class="var">lλ</span>/<span class="var">d</span></span>
+              <span id="readout-env-dx" class="telemetry-value">1.33 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>单缝中央全宽 2<span class="var">lλ</span>/<span class="var">a</span></span>
+              <span id="readout-env-w0" class="telemetry-value">10.64 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-crimson"></span>缝距缝宽比 <span class="var">d</span>/<span class="var">a</span></span>
+              <span id="readout-env-ratio" class="telemetry-value" data-testid="readout-env-ratio">4.00</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>包络与缺级特征</span>
+              <span id="readout-env-status" class="telemetry-value" data-testid="readout-env-status">整数倍缺级：k = ±4, ±8</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cohesive Right Inspector Rail -->
+      <aside id="control-rail" class="control-rail surface-panel" aria-label="参数设置与情景预设">
+        <div class="drawer-header">
+          <span class="drawer-title">光学参数与情景控制</span>
+          <button type="button" id="btn-drawer-close" class="btn btn-icon-close" aria-label="收起控制面板">
+            <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="4" x2="12" y2="12"></line>
+              <line x1="12" y1="4" x2="4" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+
+        <section class="rail-section">
+          <h2 class="rail-heading">典型情景预设</h2>
+          <div id="preset-bar" class="preset-bar" role="group" aria-label="典型情景预设" data-testid="preset-bar"></div>
+        </section>
+
+        <section class="rail-section">
+          <h2 class="rail-heading">参数与实验控制</h2>
+
+          <!-- Module 1 Controls: Optical Bench -->
+          <div class="controls-group" data-module="bench">
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-bench-lambda">真空波长 <span class="var">λ</span><sub>0</sub></label>
+                  <output id="val-bench-lambda" class="slider-output" for="slider-bench-lambda">633 nm</output>
+                </div>
+                <input type="range" id="slider-bench-lambda" min="380" max="760" step="1" value="633">
+              </div>
+              <div class="chip-row" role="group" aria-label="常用色光快捷选择">
+                <button type="button" class="btn btn-chip-soft" data-bench-wl="420"><span class="spec-swatch" style="background:#7C3AED"></span>紫</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-wl="470"><span class="spec-swatch" style="background:#2563EB"></span>蓝</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-wl="532"><span class="spec-swatch" style="background:#16A34A"></span>绿</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-wl="589"><span class="spec-swatch" style="background:#EAB308"></span>黄</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-wl="650"><span class="spec-swatch" style="background:#DC2626"></span>红</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-bench-d">双缝间距 <span class="var">d</span></label>
+                  <output id="val-bench-d" class="slider-output" for="slider-bench-d">0.30 mm</output>
+                </div>
+                <input type="range" id="slider-bench-d" min="0.15" max="0.80" step="0.01" value="0.30">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-bench-l">双缝到屏距离 <span class="var">l</span></label>
+                  <output id="val-bench-l" class="slider-output" for="slider-bench-l">1.00 m</output>
+                </div>
+                <input type="range" id="slider-bench-l" min="0.40" max="1.60" step="0.05" value="1.00">
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="control-subhead"><span class="sem-dot dot-teal"></span>高考变式：介质折射率与玻璃片</span>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-bench-n">介质折射率 <span class="var">n</span></label>
+                  <output id="val-bench-n" class="slider-output" for="slider-bench-n">1.00</output>
+                </div>
+                <input type="range" id="slider-bench-n" min="1.00" max="1.60" step="0.01" value="1.00">
+              </div>
+              <div class="chip-row" role="group" aria-label="快捷介质折射率">
+                <button type="button" class="btn btn-chip-soft" data-bench-n="1.00">空气 1.00</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-n="1.33">水 1.33</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-n="1.50">玻璃 1.50</button>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-bench-plate">上缝 <span class="var">S</span><sub>1</sub> 玻璃片附加光程</label>
+                  <output id="val-bench-plate" class="slider-output" for="slider-bench-plate">0.0 λ</output>
+                </div>
+                <input type="range" id="slider-bench-plate" min="0.0" max="2.5" step="0.1" value="0.0">
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="control-subhead"><span class="sem-dot dot-amber"></span>快捷定位屏上观测点 <span class="var">P</span></span>
+              <div class="chip-row" role="group" aria-label="快捷定位观测点">
+                <button type="button" class="btn btn-chip-soft" data-bench-probe="0">中央 k=0</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-probe="0.5">1级暗纹</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-probe="1">1级亮纹</button>
+                <button type="button" class="btn btn-chip-soft" data-bench-probe="2">2级亮纹</button>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">显示 <span class="var">d</span> sin<span class="var">θ</span> 局部放大推演图</span>
+                <input type="checkbox" id="toggle-bench-zoom" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">观察屏标出间距 <span class="op-greek">Δ</span><span class="var">x</span></span>
+                <input type="checkbox" id="toggle-bench-bracket" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">光强图显示亮纹级次 <span class="var">k</span></span>
+                <input type="checkbox" id="toggle-bench-orders" class="toggle-switch" checked>
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 2 Controls: Spectrum & White Light -->
+          <div class="controls-group" data-module="spectrum" hidden>
+            <div class="control-block">
+              <div class="seg-group" role="group" aria-label="光源对照模式">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-spec-mode="white">白光干涉（光谱合成）</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-spec-mode="dualMono">双单色光对比</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-spec-d">双缝间距 <span class="var">d</span></label>
+                  <output id="val-spec-d" class="slider-output" for="slider-spec-d">0.32 mm</output>
+                </div>
+                <input type="range" id="slider-spec-d" min="0.20" max="0.80" step="0.01" value="0.32">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-spec-l">缝屏距 <span class="var">l</span></label>
+                  <output id="val-spec-l" class="slider-output" for="slider-spec-l">1.00 m</output>
+                </div>
+                <input type="range" id="slider-spec-l" min="0.50" max="1.60" step="0.05" value="1.00">
+              </div>
+            </div>
+
+            <div id="spec-dual-controls" class="submode-group" hidden>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-spec-lamA">光束 A 波长 <span class="var">λ</span><sub>A</sub></label>
+                  <output id="val-spec-lamA" class="slider-output" for="slider-spec-lamA">650 nm</output>
+                </div>
+                <input type="range" id="slider-spec-lamA" min="380" max="760" step="2" value="650">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-spec-lamB">光束 B 波长 <span class="var">λ</span><sub>B</sub></label>
+                  <output id="val-spec-lamB" class="slider-output" for="slider-spec-lamB">440 nm</output>
+                </div>
+                <input type="range" id="slider-spec-lamB" min="380" max="760" step="2" value="440">
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">标注中央零级与 <span class="op-greek">Δ</span><span class="var">x</span> 标尺</span>
+                <input type="checkbox" id="toggle-spec-orders" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">显示底部光谱光强分解曲线</span>
+                <input type="checkbox" id="toggle-spec-curves" class="toggle-switch" checked>
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 3 Controls: Wavelength Measurement Lab -->
+          <div class="controls-group" data-module="measure" hidden>
+            <div class="control-block">
+              <div class="seg-group" role="group" aria-label="实验模式">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-ms-mode="known">已知滤光片练习</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-ms-mode="blind">盲测未知滤光片</button>
+              </div>
+            </div>
+
+            <div id="ms-known-controls" class="control-block">
+              <span class="control-subhead"><span class="sem-dot dot-cobalt"></span>选择单色滤光片</span>
+              <div class="chip-row" role="group" aria-label="选择单色滤光片">
+                <button type="button" class="btn btn-chip-soft" data-ms-wl="436">紫 436</button>
+                <button type="button" class="btn btn-chip-soft" data-ms-wl="532">绿 532</button>
+                <button type="button" class="btn btn-chip-soft" data-ms-wl="589">钠黄 589</button>
+                <button type="button" class="btn btn-chip-soft" data-ms-wl="650">红 650</button>
+              </div>
+            </div>
+
+            <div id="ms-blind-controls" class="control-block" hidden>
+              <div class="chip-row">
+                <button type="button" id="btn-ms-new-blind" class="btn btn-chip-soft">换一张未知滤光片</button>
+                <button type="button" id="btn-ms-reveal" class="btn btn-primary" style="flex:1 1 auto;padding:5px 10px;min-width:0;">揭晓真值</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-ms-reticle">测量头手轮位置 <span class="var">a</span></label>
+                  <output id="val-ms-reticle" class="slider-output" for="slider-ms-reticle">4.500 mm</output>
+                </div>
+                <input type="range" id="slider-ms-reticle" min="0.000" max="15.000" step="0.005" value="4.500">
+              </div>
+              <div class="chip-row" role="group" aria-label="螺旋测微器精调">
+                <button type="button" class="btn btn-chip-soft" data-ms-nudge="-0.05">-0.05</button>
+                <button type="button" class="btn btn-chip-soft" data-ms-nudge="-0.01">-0.01</button>
+                <button type="button" class="btn btn-chip-soft" data-ms-nudge="0.01">+0.01</button>
+                <button type="button" class="btn btn-chip-soft" data-ms-nudge="0.05">+0.05</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="chip-row">
+                <button type="button" id="btn-ms-rec-a1" class="btn btn-primary" style="flex:1 1 auto;min-width:0;padding:6px 8px;">记录起始 a₁</button>
+                <button type="button" id="btn-ms-rec-a2" class="btn btn-primary" style="flex:1 1 auto;min-width:0;padding:6px 8px;background:var(--teal);border-color:var(--teal);">记录终止 a₂</button>
+                <button type="button" id="btn-ms-clear" class="btn btn-ghost" style="padding:6px 9px;">清零</button>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-ms-N">间隔数 <span class="var">N</span> = <span class="var">k</span><sub>2</sub> − <span class="var">k</span><sub>1</sub></label>
+                  <output id="val-ms-N" class="slider-output" for="slider-ms-N">5 个间距</output>
+                </div>
+                <input type="range" id="slider-ms-N" min="1" max="8" step="1" value="5">
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-ms-d">双缝间距 <span class="var">d</span></label>
+                  <output id="val-ms-d" class="slider-output" for="slider-ms-d">0.25 mm</output>
+                </div>
+                <input type="range" id="slider-ms-d" min="0.20" max="0.50" step="0.01" value="0.25">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-ms-l">缝屏距 <span class="var">l</span></label>
+                  <output id="val-ms-l" class="slider-output" for="slider-ms-l">0.80 m</output>
+                </div>
+                <input type="range" id="slider-ms-l" min="0.60" max="1.20" step="0.05" value="0.80">
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">演示「分划板未与条纹平行」倾斜误差</span>
+                <input type="checkbox" id="toggle-ms-tilt" class="toggle-switch">
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 4 Controls: Envelope & Single-Slit Comparison -->
+          <div class="controls-group" data-module="envelope" hidden>
+            <div class="control-block">
+              <div class="seg-group seg-group-3" role="group" aria-label="光强对比模式">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-env-mode="double">双缝包络</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-env-mode="single">遮住一缝</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-env-mode="compare">双屏辨析</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-env-d">双缝间距 <span class="var">d</span></label>
+                  <output id="val-env-d" class="slider-output" for="slider-env-d">0.40 mm</output>
+                </div>
+                <input type="range" id="slider-env-d" min="0.20" max="0.80" step="0.02" value="0.40">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-env-a">单缝宽度 <span class="var">a</span></label>
+                  <output id="val-env-a" class="slider-output" for="slider-env-a">0.10 mm</output>
+                </div>
+                <input type="range" id="slider-env-a" min="0.04" max="0.24" step="0.01" value="0.10">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-env-lam">入射波长 <span class="var">λ</span></label>
+                  <output id="val-env-lam" class="slider-output" for="slider-env-lam">532 nm</output>
+                </div>
+                <input type="range" id="slider-env-lam" min="380" max="760" step="2" value="532">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-env-l">缝屏距 <span class="var">l</span></label>
+                  <output id="val-env-l" class="slider-output" for="slider-env-l">1.00 m</output>
+                </div>
+                <input type="range" id="slider-env-l" min="0.50" max="1.50" step="0.05" value="1.00">
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">叠加单缝衍射包络虚线 sinc<sup>2</sup>(<span class="var">β</span>)</span>
+                <input type="checkbox" id="toggle-env-curve" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">标注整数倍缺级位置 (<span class="var">k</span> = <span class="var">m·d</span>/<span class="var">a</span>)</span>
+                <input type="checkbox" id="toggle-env-missing" class="toggle-switch" checked>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Collapsible Core Keypoints Accordion -->
+        <details class="rail-section keypoints-card keypoints-accordion" open>
+          <summary class="rail-accordion-summary">
+            <h2 class="rail-heading-inline">本模块核心物理规律</h2>
+            <svg class="accordion-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
+            </svg>
+          </summary>
+
+          <div class="keypoints-body">
+            <ul class="keypoints-list keypoints-group" data-module="bench">
+              <li><strong>条纹间距公式：</strong><span class="op-greek">Δ</span><span class="var">x</span> = (<span class="var">l</span>/<span class="var">d</span>)<span class="var">λ</span>，在折射率为 <span class="var">n</span> 的介质中波长缩为 <span class="var">λ</span><sub>0</sub>/<span class="var">n</span>，条纹变密。</li>
+              <li><strong>明暗条纹条件：</strong>光程差 <span class="op-greek">Δ</span><span class="var">r</span> = <span class="var">kλ</span> 时为亮纹，<span class="op-greek">Δ</span><span class="var">r</span> = (<span class="var">k</span> + 1/2)<span class="var">λ</span> 时为暗纹。</li>
+              <li><strong>玻璃片平移口诀：</strong>哪条缝后插玻璃片，中央零级亮纹就向<strong>哪条缝一侧</strong>整体平移，条纹间距不变。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="spectrum" hidden>
+              <li><strong>白光中央白纹：</strong><span class="var">x</span> = 0 处对一切色光均有 <span class="op-greek">Δ</span><span class="var">r</span> = 0，各色光同时加强合成为纯白亮纹。</li>
+              <li><strong>内紫、外红规律：</strong>由 <span class="op-greek">Δ</span><span class="var">x</span> ∝ <span class="var">λ</span>，紫光波长最短离中心最近，红光波长最长在最外侧。</li>
+              <li><strong>高级次重叠淡化：</strong>离中心较远时不同色光的高级条纹相互叠合，彩色逐渐变淡趋于白光。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="measure" hidden>
+              <li><strong>光具座元件顺序：</strong>光源 → 滤光片（单色光）→ 单缝（线光源/相干光）→ 双缝 → 遮光筒 → 测量头。</li>
+              <li><strong>累积法降误差：</strong>测第 1 条到第 <span class="var">n</span> 条亮纹间总距离除以 (<span class="var">n</span> − 1)，将偶然误差缩小为 1/(<span class="var">n</span>−1)。</li>
+              <li><strong>螺旋测微器读数：</strong>固定刻度（注意是否露出 0.5 mm 半刻度线）+ 可动刻度格数 × 0.01 mm（需估读至 0.001 mm）。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="envelope" hidden>
+              <li><strong>遮住一缝变化：</strong>双缝等距细条纹立即消失，变为中央极宽极亮、峰值光强降为 1/4 的单缝衍射图样。</li>
+              <li><strong>单缝包络调制：</strong>实际双缝光强 <span class="var">I</span> = <span class="var">I</span><sub>0</sub> cos<sup>2</sup><span class="var">α</span> · sinc<sup>2</sup><span class="var">β</span>，外侧亮纹随衍射包络逐渐衰减。</li>
+              <li><strong>缺级条件：</strong>当 <span class="var">d</span>/<span class="var">a</span> 为整数时，干涉主极大与单缝暗纹重合，<span class="var">k</span> = ±<span class="var">m</span>(<span class="var">d</span>/<span class="var">a</span>) 级亮纹消失。</li>
+            </ul>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <!-- Below-the-Fold Collapsible Reference & Self-Check Drawer -->
+    <div class="deepening-section">
+      <details id="deepening-drawer" class="deepening-drawer surface-panel">
+        <summary class="deepening-summary">
+          <div class="deepening-summary-copy">
+            <span class="deepening-title">双缝干涉 vs 单缝衍射辨析表与高考易错微测</span>
+            <span class="deepening-meta">光学条纹图像核心辨析 · 8 道高考高频微测（支持一键跳转实验验证）</span>
+          </div>
+          <span class="deepening-pill">
+            <span class="deepening-pill-open">展开参考</span>
+            <span class="deepening-pill-close">收起参考</span>
+            <svg class="accordion-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
+            </svg>
+          </span>
+        </summary>
+
+        <div class="deepening-body">
+          <section class="compare-table-card" aria-labelledby="compare-table-heading">
+            <h2 id="compare-table-heading" class="section-heading">杨氏双缝干涉与单缝衍射条纹核心辨析表</h2>
+            <div class="table-scroll">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">比较维度</th>
+                    <th scope="col">杨氏双缝干涉条纹</th>
+                    <th scope="col">单缝衍射条纹</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">条纹宽度与间距</th>
+                    <td>相邻亮纹（或暗纹）<strong>等宽、等间距</strong>，<span class="op-greek">Δ</span><span class="var">x</span> = (<span class="var">l</span>/<span class="var">d</span>)<span class="var">λ</span></td>
+                    <td><strong>中央亮纹最宽</strong>（约为两侧次级亮纹宽度的 2 倍），两侧不等宽</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">亮度变化规律</th>
+                    <td>中央及邻近各级亮纹亮度基本均匀（受有限缝宽衍射包络缓慢衰减）</td>
+                    <td><strong>中央亮纹最亮</strong>，向两侧亮度急剧下降（一级次极大仅约中央的 4.7%）</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">白光照射图样</th>
+                    <td>中央为白色亮纹，两侧为对称彩色条纹（<strong>内紫、外红</strong>）</td>
+                    <td>中央为较宽的白色亮纹，两侧出现较暗的彩色衍射条纹（同样内紫、外红）</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">核心决定参数</th>
+                    <td>增大 <span class="var">l</span>、增大 <span class="var">λ</span>、减小 <span class="var">d</span> 或减小介质折射率 <span class="var">n</span>，条纹间距变宽</td>
+                    <td>增大 <span class="var">l</span>、增大 <span class="var">λ</span> 或减小单缝宽度 <span class="var">a</span>，中央亮纹宽度 2<span class="var">lλ</span>/<span class="var">a</span> 变宽</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="quiz-section" class="quiz-section" aria-labelledby="quiz-heading">
+            <h2 id="quiz-heading" class="section-heading">随堂概念与实验易错自测</h2>
+            <p class="section-desc">点击选项立即查看解析，并可一键跳转至上方对应情景实时验证。</p>
+            <div id="quiz-grid" class="quiz-grid"></div>
+          </section>
+        </div>
+      </details>
+
+      <!-- Unified 4-Lab Series Cross-Navigation Strip -->
+      <nav class="lab-hub-strip surface-panel" aria-label="物理交互实验室系列专题导航">
+        <span class="lab-hub-label">物理交互实验室 · 系列专题</span>
+        <div class="lab-hub-links lab-hub-links-4">
+          <a href="../index.html" class="lab-hub-card">
+            <span class="lab-hub-mark">ω</span>
+            <span class="lab-hub-copy">
+              <strong>专题一：简谐运动与机械波</strong>
+              <span>弹簧振子与单摆 · 机械波形成 · 双图辨析 · 叠加与驻波</span>
+            </span>
+          </a>
+          <a href="../interference-diffraction/index.html" class="lab-hub-card">
+            <span class="lab-hub-mark lab-hub-mark-teal">λ</span>
+            <span class="lab-hub-copy">
+              <strong>专题二：波的干涉与衍射</strong>
+              <span>双波源二维干涉 · 相干条件 · 单缝惠更斯衍射 · 障碍物与双缝综合</span>
+            </span>
+          </a>
+          <a href="../total-internal-reflection/index.html" class="lab-hub-card">
+            <span class="lab-hub-mark lab-hub-mark-amber">θc</span>
+            <span class="lab-hub-copy">
+              <strong>专题三：三维光学与全反射</strong>
+              <span>平面界面与斯涅耳窗 · 45° 全反射棱镜 · 三维光导纤维 · 半圆柱玻璃砖</span>
+            </span>
+          </a>
+          <a href="index.html" class="lab-hub-card is-current" aria-current="page">
+            <span class="lab-hub-mark lab-hub-mark-cobalt">Δx</span>
+            <span class="lab-hub-copy">
+              <strong>专题四：杨氏双缝干涉（当前）</strong>
+              <span>光路与光程差 · 真实白光彩色条纹 · 螺旋测微器测波长 · 衍射包络与缺级</span>
+            </span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </main>
+
+  <!-- Classic Deferred Scripts (Offline Standalone Order) -->
+  <script defer src="../js/math-format.js"></script>
+  <script defer src="../js/canvas-utils.js"></script>
+  <script defer src="../js/lab-switcher.js"></script>
+  <script defer src="js/ds-physics.js"></script>
+  <script defer src="js/ds-math-format.js"></script>
+  <script defer src="js/ds-data.js"></script>
+  <script defer src="js/ds-views/bench-view.js"></script>
+  <script defer src="js/ds-views/spectrum-view.js"></script>
+  <script defer src="js/ds-views/measure-view.js"></script>
+  <script defer src="js/ds-views/envelope-view.js"></script>
+  <script defer src="js/ds-app.js"></script>
+</body>
+</html>

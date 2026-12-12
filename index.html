@@ -27,18 +27,48 @@
       </nav>
 
       <div class="topbar-actions">
-        <a href="interference-diffraction/index.html" class="btn btn-lab-link" data-testid="link-interference-lab" title="切换至波的干涉与衍射专题实验室">
-          <span>干涉与衍射</span>
+        <button type="button" id="btn-lab-switcher" class="btn btn-lab-link" aria-expanded="false" aria-controls="lab-switcher-popover" data-testid="btn-lab-switcher">
+          <span>切换专题</span>
           <svg class="ui-icon-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="5.5 3 9.5 7 5.5 11"></polyline>
+            <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
           </svg>
-        </a>
-        <a href="total-internal-reflection/index.html" class="btn btn-lab-link" data-testid="link-tir-lab" title="切换至三维光学与全反射专题实验室">
-          <span>三维全反射</span>
-          <svg class="ui-icon-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="5.5 3 9.5 7 5.5 11"></polyline>
-          </svg>
-        </a>
+        </button>
+
+        <div id="lab-switcher-popover" class="lab-switcher-popover" role="menu" aria-label="切换物理交互专题" hidden>
+          <div class="shortcuts-header">
+            <h2 class="shortcuts-title">物理交互实验室 · 系列专题</h2>
+          </div>
+          <div class="lab-switcher-list">
+            <a href="index.html" class="lab-switcher-item is-current" role="menuitem" aria-current="page">
+              <span class="lab-hub-mark">ω</span>
+              <span class="lab-switcher-copy">
+                <strong>专题一：简谐运动与机械波（当前）</strong>
+                <span>弹簧振子 · 机械波 · 双图辨析 · 驻波</span>
+              </span>
+            </a>
+            <a href="interference-diffraction/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-teal">λ</span>
+              <span class="lab-switcher-copy">
+                <strong>专题二：波的干涉与衍射</strong>
+                <span>二维水波干涉 · 相干条件 · 单缝/障碍物衍射</span>
+              </span>
+            </a>
+            <a href="total-internal-reflection/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-amber">θc</span>
+              <span class="lab-switcher-copy">
+                <strong>专题三：三维光学与全反射</strong>
+                <span>斯涅耳窗 · 全反射棱镜 · 光导纤维 · 色散</span>
+              </span>
+            </a>
+            <a href="double-slit/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-cobalt">Δx</span>
+              <span class="lab-switcher-copy">
+                <strong>专题四：杨氏双缝干涉</strong>
+                <span>光学条纹 · 白光色散 · 测波长实验 · 衍射包络</span>
+              </span>
+            </a>
+          </div>
+        </div>
 
         <button type="button" id="btn-drawer-toggle" class="btn btn-chrome btn-drawer-toggle" aria-expanded="false" aria-controls="control-rail" data-testid="btn-drawer-toggle">
           <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
@@ -806,7 +836,7 @@
       <!-- Studio Lab Series Cross-Navigation Strip -->
       <nav class="lab-hub-strip surface-panel" aria-label="物理交互实验室系列专题导航">
         <span class="lab-hub-label">物理交互实验室 · 系列专题</span>
-        <div class="lab-hub-links">
+        <div class="lab-hub-links lab-hub-links-4">
           <a href="index.html" class="lab-hub-card is-current" aria-current="page">
             <span class="lab-hub-mark">ω</span>
             <span class="lab-hub-copy">
@@ -828,6 +858,13 @@
               <span>平面界面与斯涅耳窗 · 45° 全反射棱镜 · 三维光导纤维 · 半圆柱玻璃砖</span>
             </span>
           </a>
+          <a href="double-slit/index.html" class="lab-hub-card">
+            <span class="lab-hub-mark lab-hub-mark-cobalt">Δx</span>
+            <span class="lab-hub-copy">
+              <strong>专题四：杨氏双缝干涉</strong>
+              <span>光路与光程差 · 真实白光彩色条纹 · 螺旋测微器测波长 · 衍射包络与缺级</span>
+            </span>
+          </a>
         </div>
       </nav>
     </div>
@@ -837,6 +874,7 @@
   <script defer src="js/physics.js"></script>
   <script defer src="js/math-format.js"></script>
   <script defer src="js/canvas-utils.js"></script>
+  <script defer src="js/lab-switcher.js"></script>
   <script defer src="js/views/shm-view.js"></script>
   <script defer src="js/views/wave-view.js"></script>
   <script defer src="js/views/compare-view.js"></script>

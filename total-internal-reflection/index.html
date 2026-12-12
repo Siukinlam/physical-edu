@@ -232,7 +232,7 @@
       padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
     }
     .lab-hub-label { font-size: 12px; font-weight: 700; color: var(--muted-foreground); letter-spacing: 0.04em; }
-    .lab-hub-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .lab-hub-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 820px) { .lab-hub-links { grid-template-columns: 1fr; } }
     .lab-hub-card {
       display: flex; align-items: center; gap: 11px; padding: 10px 12px;
@@ -249,6 +249,7 @@
     }
     .lab-hub-mark-teal { background: linear-gradient(145deg, #0F766E 0%, #0D9488 100%); }
     .lab-hub-mark-amber { background: linear-gradient(145deg, #B45309 0%, #D97706 100%); font-size: 13px; }
+    .lab-hub-mark-cobalt { background: linear-gradient(145deg, #1D4ED8 0%, #2563EB 100%); font-size: 13px; }
     .lab-hub-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .lab-hub-copy strong { font-size: 13px; font-weight: 600; color: var(--foreground); }
     .lab-hub-copy span { font-size: 12px; color: var(--muted-foreground); }
@@ -443,6 +444,13 @@
           <span class="lab-hub-copy">
             <strong>專題三：三維光學與全反射（當前）</strong>
             <span>平面界面與斯涅耳窗 · 45° 全反射稜鏡 · 三維光導纖維 · 半圓柱玻璃磚</span>
+          </span>
+        </a>
+        <a href="../double-slit/index.html" class="lab-hub-card">
+          <span class="lab-hub-mark lab-hub-mark-cobalt">Δx</span>
+          <span class="lab-hub-copy">
+            <strong>專題四：楊氏雙縫干涉</strong>
+            <span>光路與光程差 · 真實白光彩色條紋 · 螺旋測微器測波長 · 繞射包絡與缺級</span>
           </span>
         </a>
       </div>
