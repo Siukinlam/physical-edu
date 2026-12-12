@@ -152,6 +152,7 @@
   var rafId = null;
   var lastFrameTs = null;
   var resizeRafId = null;
+  var drawerOpen = false;
   var dom = {};
 
   function byId(id) {
@@ -177,8 +178,15 @@
     };
 
     dom.btnProjection = byId('btn-projection-mode');
+    dom.btnDrawerToggle = byId('btn-drawer-toggle');
+    dom.btnDrawerClose = byId('btn-drawer-close');
+    dom.drawerBackdrop = byId('drawer-backdrop');
     dom.btnShortcuts = byId('btn-shortcuts-help');
     dom.shortcutsPopover = byId('shortcuts-popover');
+    dom.btnJumpCompareTable = byId('btn-jump-compare-table');
+    dom.deepeningDrawer = byId('deepening-drawer');
+    dom.compareTableHeading = byId('compare-table-heading');
+    dom.allRangeInputs = Array.prototype.slice.call(document.querySelectorAll('input[type="range"]'));
 
     dom.moduleTitle = byId('module-title');
     dom.moduleSubtitle = byId('module-subtitle');
@@ -660,11 +668,25 @@
     dom.presetBar.innerHTML = html;
   }
 
+  var PLAY_ICON_SVG =
+    '<svg class="ui-icon-sm" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">' +
+    '<path d="M3.5 2.4a.75.75 0 0 1 1.13-.65l7.2 4.35a.75.75 0 0 1 0 1.29l-7.2 4.35a.75.75 0 0 1-1.13-.65V2.4z"/>' +
+    '</svg>';
+  var PAUSE_ICON_SVG =
+    '<svg class="ui-icon-sm" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">' +
+    '<rect x="3" y="2.2" width="3" height="9.6" rx="1"/>' +
+    '<rect x="8" y="2.2" width="3" height="9.6" rx="1"/>' +
+    '</svg>';
+
   function syncPlayPauseButton() {
     if (!dom.btnPlayPause) {
       return;
     }
-    dom.btnPlayPause.textContent = state.playing ? '暂停' : '播放';
+    dom.btnPlayPause.innerHTML =
+      (state.playing ? PAUSE_ICON_SVG : PLAY_ICON_SVG) +
+      '<span>' +
+      (state.playing ? '暂停' : '播放') +
+      '</span>';
     dom.btnPlayPause.setAttribute('aria-pressed', state.playing ? 'true' : 'false');
   }
 
@@ -672,10 +694,57 @@
     setSegmentedActive(dom.speedButtons, 'data-speed', state.speed);
   }
 
+  function syncDrawerUI() {
+    var activeDrawer = state.projectionMode && drawerOpen;
+    document.body.classList.toggle('drawer-open', activeDrawer);
+    if (dom.drawerBackdrop) {
+      dom.drawerBackdrop.hidden = !activeDrawer;
+    }
+    if (dom.btnDrawerToggle) {
+      dom.btnDrawerToggle.setAttribute('aria-expanded', activeDrawer ? 'true' : 'false');
+      var lbl = dom.btnDrawerToggle.querySelector('.drawer-toggle-label');
+      if (lbl) {
+        lbl.textContent = activeDrawer ? '收起控制' : '展开控制';
+      }
+    }
+  }
+
+  function setDrawerOpen(open) {
+    drawerOpen = Boolean(open) && state.projectionMode;
+    syncDrawerUI();
+  }
+
   function syncProjectionModeUI() {
     document.body.classList.toggle('projection-mode', state.projectionMode);
     if (dom.btnProjection) {
       dom.btnProjection.setAttribute('aria-pressed', state.projectionMode ? 'true' : 'false');
+    }
+    if (!state.projectionMode) {
+      drawerOpen = false;
+    }
+    syncDrawerUI();
+  }
+
+  function updateSliderFill(el) {
+    if (!el) {
+      return;
+    }
+    var min = parseFloat(el.min);
+    var max = parseFloat(el.max);
+    var val = parseFloat(el.value);
+    if (!Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(val) || max <= min) {
+      return;
+    }
+    var pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    el.style.setProperty('--range-pct', pct.toFixed(2) + '%');
+  }
+
+  function syncAllSliderFills() {
+    if (!dom.allRangeInputs) {
+      return;
+    }
+    for (var i = 0; i < dom.allRangeInputs.length; i += 1) {
+      updateSliderFill(dom.allRangeInputs[i]);
     }
   }
 
@@ -704,6 +773,10 @@
     }
     for (var g = 0; g < dom.keypointsGroups.length; g += 1) {
       dom.keypointsGroups[g].hidden = dom.keypointsGroups[g].getAttribute('data-module') !== tab;
+    }
+
+    if (dom.btnJumpCompareTable) {
+      dom.btnJumpCompareTable.hidden = tab !== 'compare';
     }
 
     var meta = Data.MODULE_META[tab];
@@ -819,6 +892,7 @@
     if (dom.toggleSupVelocity) dom.toggleSupVelocity.checked = state.superposition.showVelocity;
     if (dom.toggleSupEnvelope) dom.toggleSupEnvelope.checked = state.superposition.showEnvelope;
 
+    syncAllSliderFills();
     syncPlayPauseButton();
     syncSpeedButtons();
     syncProjectionModeUI();
@@ -1056,6 +1130,30 @@
 
   /* ==================== Core Actions ==================== */
 
+  function getPulseLoopDuration(supParams) {
+    var clean = Physics.sanitizeSuperpositionParams(supParams);
+    var spd = Math.max(clean.speed, 0.1);
+    var tExit1 = (clean.domainLength + 2.4 * clean.sigma - clean.x10) / spd;
+    var tExit2 = (clean.x20 + 2.4 * clean.sigma) / spd;
+    return Math.max(2.0, Math.max(tExit1, tExit2) + 0.3);
+  }
+
+  function ensureVisiblePulseTime() {
+    if (state.superposition.mode !== 'pulses') {
+      return;
+    }
+    var clean = Physics.sanitizeSuperpositionParams(state.superposition);
+    var spd = Math.max(clean.speed, 0.1);
+    var tVisibleEnd = Math.max(
+      (clean.domainLength - clean.x10) / spd,
+      clean.x20 / spd
+    ) - 0.35;
+    if (!Number.isFinite(state.t) || state.t < 0 || state.t > tVisibleEnd) {
+      var targetT = Math.min(0.45, Math.max(0.25, ((clean.x20 - clean.x10) / (2 * spd)) * 0.28));
+      state.t = cleanZero(Math.round(targetT * 100) / 100);
+    }
+  }
+
   function setTab(tabId) {
     if (!VALID_TABS[tabId]) {
       return getStateSnapshot();
@@ -1063,6 +1161,9 @@
     if (state.activeTab !== tabId) {
       state.activeTab = tabId;
       state.activePresetId = null;
+      if (tabId === 'superposition') {
+        ensureVisiblePulseTime();
+      }
       syncModuleVisibility();
       syncPresetsBar();
     }
@@ -1201,7 +1302,14 @@
       var dtSec = (ts - lastFrameTs) / 1000;
       if (Number.isFinite(dtSec) && dtSec > 0) {
         var clampedDt = Math.min(0.05, dtSec);
-        state.t = cleanZero(state.t + clampedDt * state.speed);
+        var nextT = state.t + clampedDt * state.speed;
+        if (state.activeTab === 'superposition' && state.superposition.mode === 'pulses') {
+          var loopT = getPulseLoopDuration(state.superposition);
+          if (nextT >= loopT) {
+            nextT = nextT % loopT;
+          }
+        }
+        state.t = cleanZero(nextT);
         updateUIAndRender(false);
       }
     }
@@ -1337,10 +1445,36 @@
       });
     }
 
-    /* Projection mode & shortcuts help */
+    /* Projection mode, drawer & shortcuts help */
     if (dom.btnProjection) {
       dom.btnProjection.addEventListener('click', function () {
         setProjectionMode(!state.projectionMode);
+      });
+    }
+    if (dom.btnDrawerToggle) {
+      dom.btnDrawerToggle.addEventListener('click', function () {
+        setDrawerOpen(!drawerOpen);
+      });
+    }
+    if (dom.btnDrawerClose) {
+      dom.btnDrawerClose.addEventListener('click', function () {
+        setDrawerOpen(false);
+      });
+    }
+    if (dom.drawerBackdrop) {
+      dom.drawerBackdrop.addEventListener('click', function () {
+        setDrawerOpen(false);
+      });
+    }
+    if (dom.btnJumpCompareTable) {
+      dom.btnJumpCompareTable.addEventListener('click', function () {
+        if (dom.deepeningDrawer) {
+          dom.deepeningDrawer.open = true;
+        }
+        var target = dom.compareTableHeading || dom.deepeningDrawer;
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     }
     if (dom.btnShortcuts) {
@@ -1630,7 +1764,11 @@
     for (var m4 = 0; m4 < dom.supModeBtns.length; m4 += 1) {
       dom.supModeBtns[m4].addEventListener('click', function () {
         state.activePresetId = null;
-        sanitizeAndApplySuperposition({ mode: this.getAttribute('data-sup-mode') });
+        var nextMode = this.getAttribute('data-sup-mode');
+        sanitizeAndApplySuperposition({ mode: nextMode });
+        if (nextMode === 'pulses') {
+          ensureVisiblePulseTime();
+        }
         syncPresetsBar();
         updateUIAndRender(true);
       });
@@ -1702,6 +1840,9 @@
         if (dom.shortcutsPopover && !dom.shortcutsPopover.hidden) {
           e.preventDefault();
           setShortcutsPopoverOpen(false);
+        } else if (state.projectionMode && drawerOpen) {
+          e.preventDefault();
+          setDrawerOpen(false);
         }
         return;
       }

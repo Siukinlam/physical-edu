@@ -318,8 +318,8 @@
 
       CU.drawCurve(ctx, totPts, {
         color: COLORS.navy,
-        lineWidth: 2.6 * Math.min(scale, 1.15),
-        fillColor: 'rgba(31, 42, 68, 0.055)',
+        lineWidth: 2.7 * Math.min(scale, 1.15),
+        fillColor: 'rgba(37, 99, 235, 0.10)',
         fillBaselineY: zeroY,
         clipRect: plotRect
       });
@@ -707,7 +707,7 @@
         ctx.beginPath();
         ctx.rect(plotRect.x, plotRect.y, plotRect.w, plotRect.h);
         ctx.clip();
-        ctx.fillStyle = 'rgba(31, 42, 68, 0.045)';
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.055)';
         ctx.beginPath();
         ctx.moveTo(envPosPts[0][0], envPosPts[0][1]);
         for (var ep = 1; ep < envPosPts.length; ep += 1) {

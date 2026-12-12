@@ -634,7 +634,9 @@
       }
       CU.drawCurve(ctx, wavePxPts, {
         color: COLORS.wavePrimary,
-        lineWidth: s.showSlope ? 1.35 : STROKES.curve * Math.min(scale, 1.15),
+        lineWidth: s.showSlope ? 1.45 : STROKES.curve * Math.min(scale, 1.15),
+        fillColor: s.showSlope ? null : 'rgba(37, 99, 235, 0.065)',
+        fillBaselineY: zeroY,
         clipRect: plotRect
       });
 
@@ -811,7 +813,7 @@
         if (drawWedge) {
           var wedgeR = Math.min(13, Math.max(7, Math.abs(propEndX - propStartX) * 0.65));
           ctx.save();
-          ctx.fillStyle = 'rgba(31, 78, 156, 0.14)';
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.14)';
           ctx.beginPath();
           ctx.moveTo(pxP, pyP);
           var aH = d > 0 ? 0 : Math.PI;
@@ -1872,6 +1874,8 @@
       CU.drawCurve(ctx, pPts, {
         color: COLORS.wavePrimary,
         lineWidth: STROKES.curve * Math.min(scale, 1.15),
+        fillColor: 'rgba(37, 99, 235, 0.065)',
+        fillBaselineY: zeroY,
         clipRect: plotRect
       });
 

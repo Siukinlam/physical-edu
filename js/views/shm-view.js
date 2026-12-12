@@ -100,7 +100,7 @@
     }
 
     function drawPanelFrame(ctx, rect, CU, fill) {
-      var r = 6;
+      var r = 10;
       var x = rect.x;
       var y = rect.y;
       var w = rect.w;
@@ -122,7 +122,7 @@
         ctx.fillStyle = fill;
         ctx.fill();
       }
-      ctx.strokeStyle = CU.COLORS.gridMinor;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.065)';
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
@@ -195,28 +195,32 @@
       if (motionState === 'turnaround') {
         return {
           text: compact ? '最大位移' : '最大位移（瞬时静止）',
-          color: '#92400E',
-          border: '#F2A900'
+          color: '#B45309',
+          border: '#F59E0B',
+          bg: 'rgba(255, 251, 235, 0.96)'
         };
       }
       if (motionState === 'equilibrium') {
         return {
           text: compact ? '平衡位置' : '平衡位置（速度最大）',
-          color: '#1F4E9C',
-          border: '#1F4E9C'
+          color: '#1D4ED8',
+          border: '#2563EB',
+          bg: 'rgba(239, 246, 255, 0.96)'
         };
       }
       if (motionState === 'accelerating') {
         return {
           text: compact ? '加速中' : '加速（靠近平衡位置）',
-          color: '#15803D',
-          border: '#15803D'
+          color: '#0F766E',
+          border: '#0D9488',
+          bg: 'rgba(240, 253, 250, 0.96)'
         };
       }
       return {
         text: compact ? '减速中' : '减速（远离平衡位置）',
-        color: '#C00000',
-        border: '#C00000'
+        color: '#BE123C',
+        border: '#E11D48',
+        bg: 'rgba(255, 241, 242, 0.96)'
       };
     }
 
@@ -403,20 +407,20 @@
         }
       }
 
-      // Draw subtle panel frames
-      drawPanelFrame(ctx, oscPanel, CU, 'rgba(244, 246, 250, 0.45)');
+      // Draw subtle studio subplot surfaces
+      drawPanelFrame(ctx, oscPanel, CU, '#FFFFFF');
       if (circlePanel) {
-        drawPanelFrame(ctx, circlePanel, CU, 'rgba(244, 246, 250, 0.35)');
+        drawPanelFrame(ctx, circlePanel, CU, '#FFFFFF');
       }
       if (energyBarPanel) {
-        drawPanelFrame(ctx, energyBarPanel, CU, 'rgba(244, 246, 250, 0.35)');
+        drawPanelFrame(ctx, energyBarPanel, CU, '#FFFFFF');
       }
-      drawPanelFrame(ctx, xtPanel, CU, COLORS.white);
+      drawPanelFrame(ctx, xtPanel, CU, '#FFFFFF');
       if (vaPanel) {
-        drawPanelFrame(ctx, vaPanel, CU, COLORS.white);
+        drawPanelFrame(ctx, vaPanel, CU, '#FFFFFF');
       }
       if (etPanel) {
-        drawPanelFrame(ctx, etPanel, CU, COLORS.white);
+        drawPanelFrame(ctx, etPanel, CU, '#FFFFFF');
       }
 
       var boundsPad = short ? 1 : 3;
@@ -593,7 +597,7 @@
           ctx.restore();
         }
 
-        // Sawtooth spring & mass block
+        // Precision steel spring & machined mass block
         CU.drawSpring(
           ctx,
           wallX + wallW,
@@ -602,12 +606,12 @@
           trackY,
           compact ? 8 : 11,
           Math.min(compact ? 5.5 : 7.5, blockH * 0.32),
-          { color: COLORS.navy, lineWidth: 1.6, lead: compact ? 6 : 10, projectionMode: projectionMode, compact: compact, scale: scale }
+          { color: '#334155', lineWidth: 1.85, lead: compact ? 6 : 10, projectionMode: projectionMode, compact: compact, scale: scale }
         );
         CU.drawBlock(ctx, bobX - blockW / 2, trackY - blockH / 2, blockW, blockH, {
           fill: COLORS.surface,
-          stroke: COLORS.navy,
-          lineWidth: 1.8,
+          stroke: '#1E293B',
+          lineWidth: 1.65,
           label: null
         });
 
@@ -822,10 +826,11 @@
         bold: true,
         align: 'right',
         baseline: 'top',
-        bg: COLORS.labelBg,
+        bg: badge.bg || COLORS.pillBg,
         borderColor: badge.border,
-        padX: 5,
-        padY: 2,
+        borderRadius: 7,
+        padX: 7,
+        padY: 2.5,
         labelTracker: tracker,
         bounds: oscBounds,
         allowNudge: true,
@@ -1104,13 +1109,15 @@
           dash: [3, 3]
         });
 
-        // Reference circle rim
+        // Reference circle rim with subtle frosted studio disk
         if (R_px >= 4) {
           ctx.save();
-          ctx.strokeStyle = COLORS.navy;
-          ctx.lineWidth = 1.6;
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.03)';
           ctx.beginPath();
           ctx.arc(cx, cy, R_px, 0, Physics.CONSTANTS.TWO_PI);
+          ctx.fill();
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.65;
           ctx.stroke();
           ctx.restore();
 
@@ -1316,6 +1323,8 @@
       CU.drawCurve(ctx, xtPoints, {
         color: COLORS.navy,
         lineWidth: STROKES.curve * Math.min(scale, 1.15),
+        fillColor: 'rgba(37, 99, 235, 0.065)',
+        fillBaselineY: xtOriginY,
         clipRect: xtPlotRect
       });
 
@@ -1791,25 +1800,53 @@
         ctx.stroke();
         ctx.restore();
 
-        // Phase 1: Bar tracks & fills
+        // Phase 1: Rounded studio bar tracks & smooth gradient fills
+        function traceTopRoundedRect(x0, y0, w0, h0, r0) {
+          var rad = Math.max(0, Math.min(r0, w0 / 2, h0));
+          ctx.beginPath();
+          ctx.moveTo(x0, y0 + h0);
+          ctx.lineTo(x0, y0 + rad);
+          ctx.quadraticCurveTo(x0, y0, x0 + rad, y0);
+          ctx.lineTo(x0 + w0 - rad, y0);
+          ctx.quadraticCurveTo(x0 + w0, y0, x0 + w0, y0 + rad);
+          ctx.lineTo(x0 + w0, y0 + h0);
+          ctx.closePath();
+        }
+
+        var barCapR = Math.min(6, singleBarW * 0.32);
         for (var bi = 0; bi < bars.length; bi += 1) {
           var b = bars[bi];
           var bCx = energyBarPanel.x + bPadX + (bi + 0.5) * colW;
           var bx = bCx - singleBarW / 2;
           var fillH = CU.clamp(b.ratio, 0, 1) * barAreaH;
 
-          // Track box
+          // Subtle recessed track
           ctx.save();
+          traceTopRoundedRect(bx, energyBarPanel.y + bPadTop, singleBarW, barAreaH, barCapR);
           ctx.fillStyle = b.tint;
-          ctx.fillRect(bx, energyBarPanel.y + bPadTop, singleBarW, barAreaH);
-          ctx.strokeStyle = COLORS.gridMinor;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(bx, energyBarPanel.y + bPadTop, singleBarW, barAreaH);
+          ctx.fill();
 
-          // Filled bar
-          if (fillH > 0.5) {
-            ctx.fillStyle = b.color;
-            ctx.fillRect(bx, barBaseY - fillH, singleBarW, fillH);
+          // Smooth rounded filled bar
+          if (fillH > 1.0) {
+            var fy = barBaseY - fillH;
+            traceTopRoundedRect(bx, fy, singleBarW, fillH, Math.min(barCapR, fillH * 0.5));
+            if (typeof ctx.createLinearGradient === 'function') {
+              var bGrad = ctx.createLinearGradient(0, fy, 0, barBaseY);
+              bGrad.addColorStop(0, b.color);
+              bGrad.addColorStop(1, b.color);
+              ctx.fillStyle = bGrad;
+            } else {
+              ctx.fillStyle = b.color;
+            }
+            ctx.fill();
+
+            // Subtle top inner sheen
+            if (fillH > 4) {
+              ctx.globalAlpha = 0.22;
+              ctx.fillStyle = '#FFFFFF';
+              traceTopRoundedRect(bx + 1.5, fy + 1.5, Math.max(1, singleBarW - 3), Math.min(4, fillH * 0.25), Math.max(1, barCapR - 2));
+              ctx.fill();
+            }
           }
           ctx.restore();
         }

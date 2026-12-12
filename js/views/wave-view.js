@@ -304,7 +304,7 @@
       // 1. Undisturbed causal region tint
       if (params.waveMode === 'causal') {
         ctx.save();
-        ctx.fillStyle = 'rgba(238, 242, 248, 0.50)';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
         if (!wf.active) {
           ctx.fillRect(plotRect.x, plotRect.y, plotRect.w, plotRect.h);
         } else if (wf.inDomain) {
@@ -401,7 +401,7 @@
         scale: scale
       });
 
-      // 4. Smooth Wave Curve (>= 48 samples / λ_min)
+      // 4. Smooth Wave Curve (>= 48 samples / λ_min) with soft gradient studio wash
       var curveLineWidth = STROKES.curve * Math.min(scale, 1.15);
       if (params.waveMode === 'steady') {
         var steadySamples = Math.min(4000, Math.max(360, Math.ceil((48 * L) / derived.wavelength) + 1));
@@ -413,6 +413,8 @@
         CU.drawCurve(ctx, steadyPts, {
           color: COLORS.navy,
           lineWidth: curveLineWidth,
+          fillColor: 'rgba(37, 99, 235, 0.085)',
+          fillBaselineY: zeroY,
           clipRect: plotRect
         });
       } else {
@@ -458,6 +460,8 @@
             CU.drawCurve(ctx, actPts, {
               color: COLORS.navy,
               lineWidth: curveLineWidth,
+              fillColor: 'rgba(37, 99, 235, 0.085)',
+              fillBaselineY: zeroY,
               clipRect: plotRect
             });
           }
@@ -1025,7 +1029,7 @@
           var cx1 = xScale(c1);
           var bwC = cx1 - cx0;
           ctx.save();
-          ctx.fillStyle = 'rgba(192, 0, 0, 0.10)';
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.085)';
           ctx.fillRect(cx0, upperRect.y, bwC, upperRect.h);
           ctx.fillRect(cx0, lowerRect.y, bwC, lowerRect.h);
           ctx.restore();
@@ -1055,7 +1059,7 @@
           var rx1 = xScale(r1);
           var bwR = rx1 - rx0;
           ctx.save();
-          ctx.fillStyle = 'rgba(13, 148, 136, 0.10)';
+          ctx.fillStyle = 'rgba(13, 148, 136, 0.09)';
           ctx.fillRect(rx0, upperRect.y, bwR, upperRect.h);
           ctx.fillRect(rx0, lowerRect.y, bwR, lowerRect.h);
           ctx.restore();
@@ -1078,7 +1082,7 @@
       // Undisturbed causal tint across both bands
       if (params.waveMode === 'causal') {
         ctx.save();
-        ctx.fillStyle = 'rgba(238, 242, 248, 0.48)';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
         if (!wf.active) {
           ctx.fillRect(upperRect.x, upperRect.y, upperRect.w, upperRect.h);
           ctx.fillRect(lowerRect.x, lowerRect.y, lowerRect.w, lowerRect.h);
@@ -1099,7 +1103,7 @@
 
       // 2. Upper Coupled Particle / Spring Band (strictly clipped inside upperRect!)
       ctx.save();
-      ctx.strokeStyle = COLORS.grid;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.10)';
       ctx.lineWidth = 1;
       ctx.strokeRect(Math.round(upperRect.x) + 0.5, Math.round(upperRect.y) + 0.5, Math.round(upperRect.w), Math.round(upperRect.h));
       ctx.restore();
@@ -1230,6 +1234,8 @@
         CU.drawCurve(ctx, dxPts, {
           color: COLORS.navy,
           lineWidth: curveLW,
+          fillColor: 'rgba(37, 99, 235, 0.075)',
+          fillBaselineY: lowerZeroY,
           clipRect: lowerRect
         });
       } else {
@@ -1272,6 +1278,8 @@
             CU.drawCurve(ctx, actPtsL, {
               color: COLORS.navy,
               lineWidth: curveLW,
+              fillColor: 'rgba(37, 99, 235, 0.075)',
+              fillBaselineY: lowerZeroY,
               clipRect: lowerRect
             });
           }

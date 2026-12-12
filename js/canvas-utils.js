@@ -21,58 +21,61 @@
     'use strict';
 
     var COLORS = Object.freeze({
-      // Navy classroom projection tokens
-      navy: '#1F2A44',
-      amber: '#F2A900',
-      amberDark: '#92400E',
-      crimson: '#C00000',
-      blue: '#1F4E9C',
-      green: '#15803D',
+      // Swiss Scientific Studio harmonious palette
+      navy: '#0F172A',
+      amber: '#F59E0B',
+      amberDark: '#B45309',
+      crimson: '#E11D48',
+      blue: '#2563EB',
+      green: '#0D9488',
       teal: '#0D9488',
       white: '#FFFFFF',
-      backdrop: '#F4F6FA',
-      surface: '#EEF2F8',
-      grid: '#B8C2D6',
-      gridMinor: '#DCE3EE',
-      ink: '#1E293B',
-      muted: '#5A6478',
-      ghost: '#64748B',
-      hatch: '#64748B',
+      backdrop: '#F3F5F9',
+      plotSurface: '#FAFBFC',
+      surface: '#F1F5F9',
+      grid: 'rgba(148, 163, 184, 0.34)',
+      gridMinor: 'rgba(148, 163, 184, 0.18)',
+      axis: '#475569',
+      ink: '#0F172A',
+      muted: '#64748B',
+      ghost: '#94A3B8',
+      hatch: '#94A3B8',
 
-      // Translucent fills for halos, phase sectors, energy & longitudinal bands
-      amberTint: 'rgba(242, 169, 0, 0.18)',
-      crimsonTint: 'rgba(192, 0, 0, 0.12)',
-      blueTint: 'rgba(31, 78, 156, 0.12)',
-      greenTint: 'rgba(21, 128, 61, 0.12)',
-      tealTint: 'rgba(13, 148, 136, 0.15)',
-      navyTint: 'rgba(31, 42, 68, 0.08)',
-      labelBg: 'rgba(255, 255, 255, 0.90)',
+      // Soft translucent washes for halos, phase sectors, energy & longitudinal bands
+      amberTint: 'rgba(245, 158, 11, 0.22)',
+      crimsonTint: 'rgba(225, 29, 72, 0.14)',
+      blueTint: 'rgba(37, 99, 235, 0.15)',
+      greenTint: 'rgba(13, 148, 136, 0.15)',
+      tealTint: 'rgba(13, 148, 136, 0.16)',
+      navyTint: 'rgba(15, 23, 42, 0.08)',
+      labelBg: 'rgba(250, 251, 252, 0.92)',
+      pillBg: 'rgba(255, 255, 255, 0.95)',
 
       // Semantic physics aliases
-      displacement: '#1F2A44',
-      velocity: '#1F4E9C',
-      acceleration: '#C00000',
-      force: '#C00000',
-      kinetic: '#1F4E9C',
-      potential: '#15803D',
-      totalEnergy: '#1F2A44',
-      particleP: '#F2A900',
-      particlePStroke: '#92400E',
+      displacement: '#0F172A',
+      velocity: '#2563EB',
+      acceleration: '#E11D48',
+      force: '#E11D48',
+      kinetic: '#2563EB',
+      potential: '#0D9488',
+      totalEnergy: '#0F172A',
+      particleP: '#F59E0B',
+      particlePStroke: '#B45309',
       particleQ: '#0D9488',
-      wavePrimary: '#1F2A44',
-      waveGhost: '#64748B'
+      wavePrimary: '#0F172A',
+      waveGhost: '#94A3B8'
     });
 
     var STROKES = Object.freeze({
-      grid: 0.8,
-      guide: 1.0,
-      hatch: 1.0,
-      axis: 1.4,
-      structure: 1.5,
-      spring: 1.6,
-      curveSecondary: 1.6,
-      vector: 2.0,
-      curve: 2.2,
+      grid: 0.85,
+      guide: 1.05,
+      hatch: 0.95,
+      axis: 1.35,
+      structure: 1.55,
+      spring: 1.85,
+      curveSecondary: 1.7,
+      vector: 2.2,
+      curve: 2.45,
       dashGuide: Object.freeze([4, 3]),
       dashGhost: Object.freeze([6, 4]),
       dashRail: Object.freeze([3, 3])
@@ -80,17 +83,17 @@
 
     var FONTS = Object.freeze({
       mathFamily: '"STIX Two Math", "Cambria Math", "Times New Roman", "Liberation Serif", Georgia, serif',
-      uiFamily: '"PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Liberation Sans", system-ui, sans-serif',
-      monoFamily: 'ui-monospace, "SFMono-Regular", "Liberation Mono", "DejaVu Sans Mono", monospace',
+      uiFamily: '"Inter", "SF Pro Text", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif',
+      monoFamily: '"SF Mono", ui-monospace, "SFMono-Regular", "Liberation Mono", "DejaVu Sans Mono", monospace',
       baseSize: 13,
       cnSize: 12,
-      tickSize: 11.5,
+      tickSize: 11.2,
       titleSize: 13.5,
       subRatio: 0.72,
       supRatio: 0.72,
       subDyRatio: 0.24,
       supDyRatio: -0.38,
-      projectionFactor: 1.18,
+      projectionFactor: 1.22,
       compactFactor: 0.88
     });
 
@@ -412,7 +415,7 @@
       ctx.textBaseline = 'alphabetic';
 
       if (opts.clear !== false) {
-        var bg = opts.background === undefined ? COLORS.white : opts.background;
+        var bg = opts.background === undefined ? COLORS.plotSurface : opts.background;
         var cw = Math.ceil(cssWidth);
         var ch = Math.ceil(cssHeight);
         if (bg === null || bg === 'transparent') {
@@ -1363,17 +1366,29 @@
       if (ctx) {
         ctx.save();
         if (o.bg || o.borderColor) {
-          var borderRadius = Number.isFinite(o.borderRadius) ? o.borderRadius : 3;
+          var isBadge = Boolean(o.borderColor);
+          var borderRadius = Number.isFinite(o.borderRadius) ? o.borderRadius : isBadge ? 6 : 4;
+          ctx.save();
+          if (isBadge) {
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.07)';
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 1.5;
+          }
           pathRoundedRect(ctx, boxX, boxY, meas.width, meas.height, borderRadius);
           if (o.bg) {
-            ctx.fillStyle = o.bg;
+            ctx.fillStyle = isBadge && o.bg === COLORS.labelBg ? COLORS.pillBg : o.bg;
             ctx.fill();
           }
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
           if (o.borderColor) {
             ctx.strokeStyle = o.borderColor;
+            ctx.globalAlpha = 0.45;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
+          ctx.restore();
         }
 
         var color = o.color || COLORS.ink;
@@ -1530,7 +1545,7 @@
       var xExtendPos = Number.isFinite(o.xExtendPos) && o.xExtendPos >= 0 ? o.xExtendPos : 12;
       var yExtendNeg = Number.isFinite(o.yExtendNeg) && o.yExtendNeg >= 0 ? o.yExtendNeg : 6;
       var yExtendPos = Number.isFinite(o.yExtendPos) && o.yExtendPos >= 0 ? o.yExtendPos : 12;
-      var color = o.color || COLORS.ink;
+      var color = o.color || COLORS.axis;
       var lineWidth = Number.isFinite(o.lineWidth) && o.lineWidth > 0 ? o.lineWidth : STROKES.axis * Math.min(scale, 1.15);
       var drawAxisHead = o.arrowLength !== 0 && o.arrowWidth !== 0;
       var arrowLength = drawAxisHead
@@ -1737,15 +1752,25 @@
       var o = opts || {};
       var wallSide = side || 'left';
       var fill = o.fill || COLORS.surface;
-      var hatchColor = o.hatchColor || COLORS.hatch;
+      var hatchColor = o.hatchColor || 'rgba(100, 116, 139, 0.42)';
       var hatchWidth = Number.isFinite(o.hatchWidth) && o.hatchWidth > 0 ? o.hatchWidth : STROKES.hatch;
       var rawStep = Number.isFinite(o.step) && o.step > 1 ? o.step : 6;
       var step = Math.max(rawStep, span / 2000 + height / 2000);
-      var borderColor = o.color || COLORS.navy;
+      var borderColor = o.color || '#334155';
       var lineWidth = Number.isFinite(o.lineWidth) && o.lineWidth > 0 ? o.lineWidth : 2.0;
 
       ctx.save();
-      ctx.fillStyle = fill;
+      if (!o.fill && typeof ctx.createLinearGradient === 'function') {
+        var wallGrad =
+          wallSide === 'top' || wallSide === 'above' || wallSide === 'ceiling'
+            ? ctx.createLinearGradient(x, y, x, y + height)
+            : ctx.createLinearGradient(x, y, x + width, y);
+        wallGrad.addColorStop(0, '#F1F5F9');
+        wallGrad.addColorStop(1, '#E2E8F0');
+        ctx.fillStyle = wallGrad;
+      } else {
+        ctx.fillStyle = fill;
+      }
       ctx.fillRect(x, y, width, height);
 
       ctx.beginPath();
@@ -1765,7 +1790,7 @@
       ctx.save();
       ctx.strokeStyle = borderColor;
       ctx.lineWidth = lineWidth;
-      ctx.lineCap = 'square';
+      ctx.lineCap = 'round';
       ctx.beginPath();
       if (wallSide === 'left') {
         ctx.moveTo(x + width, y);
@@ -1799,12 +1824,14 @@
       var L = Math.hypot(dx, dy);
 
       ctx.save();
-      ctx.strokeStyle = o.color || COLORS.navy;
-      ctx.lineWidth = Number.isFinite(o.lineWidth) && o.lineWidth > 0 ? o.lineWidth : STROKES.spring * Math.min(scale, 1.15);
+      var mainColor = o.color || '#334155';
+      var baseWidth = Number.isFinite(o.lineWidth) && o.lineWidth > 0 ? o.lineWidth : STROKES.spring * Math.min(scale, 1.15);
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
 
       if (!Number.isFinite(L) || L < 2) {
+        ctx.strokeStyle = mainColor;
+        ctx.lineWidth = baseWidth;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
@@ -1829,21 +1856,45 @@
       var coilLen = L - 2 * effLead;
       var seg = coilLen / (2 * n);
 
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x1 + ux * effLead, y1 + uy * effLead);
-      for (var k = 0; k < 2 * n; k += 1) {
-        var t = effLead + (k + 0.5) * seg;
-        var sgn = k % 2 === 0 ? 1 : -1;
-        var sx = x1 + ux * t + nx * amp * sgn;
-        var sy = y1 + uy * t + ny * amp * sgn;
-        if (Number.isFinite(sx) && Number.isFinite(sy)) {
-          ctx.lineTo(sx, sy);
+      function traceSpringPath(offX, offY) {
+        ctx.beginPath();
+        ctx.moveTo(x1 + offX, y1 + offY);
+        ctx.lineTo(x1 + ux * effLead + offX, y1 + uy * effLead + offY);
+        for (var k = 0; k < 2 * n; k += 1) {
+          var t = effLead + (k + 0.5) * seg;
+          var sgn = k % 2 === 0 ? 1 : -1;
+          var sx = x1 + ux * t + nx * amp * sgn + offX;
+          var sy = y1 + uy * t + ny * amp * sgn + offY;
+          if (Number.isFinite(sx) && Number.isFinite(sy)) {
+            ctx.lineTo(sx, sy);
+          }
         }
+        ctx.lineTo(x2 - ux * effLead + offX, y2 - uy * effLead + offY);
+        ctx.lineTo(x2 + offX, y2 + offY);
       }
-      ctx.lineTo(x2 - ux * effLead, y2 - uy * effLead);
-      ctx.lineTo(x2, y2);
+
+      // Pass 1: subtle soft underside depth shadow (skip for tiny longitudinal micro-springs)
+      if (baseWidth >= 1.3 && amp >= 4.5) {
+        traceSpringPath(0, 1.5);
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
+        ctx.lineWidth = baseWidth + 1.0;
+        ctx.stroke();
+      }
+
+      // Pass 2: machined steel coil body
+      traceSpringPath(0, 0);
+      ctx.strokeStyle = mainColor;
+      ctx.lineWidth = baseWidth;
       ctx.stroke();
+
+      // Pass 3: subtle specular top sheen on large oscillator springs
+      if (baseWidth >= 1.4 && amp >= 5) {
+        traceSpringPath(0, -0.55);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.lineWidth = Math.max(0.55, baseWidth * 0.32);
+        ctx.stroke();
+      }
+
       ctx.restore();
     }
 
@@ -1860,13 +1911,48 @@
         return;
       }
       var o = opts || {};
-      var radius = Number.isFinite(o.radius) && o.radius >= 0 ? o.radius : 4;
+      var radius = Number.isFinite(o.radius) && o.radius >= 0 ? o.radius : 6;
       ctx.save();
+
+      // Subtle grounded studio drop shadow
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 3;
+
       pathRoundedRect(ctx, x, y, w, h, radius);
-      ctx.fillStyle = o.fill || COLORS.surface;
+      if (typeof ctx.createLinearGradient === 'function') {
+        var blockGrad = ctx.createLinearGradient(x, y, x, y + h);
+        blockGrad.addColorStop(0, '#FFFFFF');
+        blockGrad.addColorStop(0.52, '#F1F5F9');
+        blockGrad.addColorStop(1, '#DDE5F0');
+        ctx.fillStyle = blockGrad;
+      } else {
+        ctx.fillStyle = o.fill || COLORS.surface;
+      }
       ctx.fill();
-      ctx.strokeStyle = o.stroke || COLORS.navy;
-      ctx.lineWidth = Number.isFinite(o.lineWidth) && o.lineWidth > 0 ? o.lineWidth : 1.8;
+
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      // Delicate inner top specular highlight edge
+      if (w > 10 && h > 8) {
+        ctx.save();
+        pathRoundedRect(ctx, x + 1, y + 1, w - 2, h - 2, Math.max(1, radius - 1));
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x + 2, y + 1.5);
+        ctx.lineTo(x + w - 2, y + 1.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      pathRoundedRect(ctx, x, y, w, h, radius);
+      ctx.strokeStyle = o.stroke || '#1E293B';
+      ctx.lineWidth = Number.isFinite(o.lineWidth) && o.lineWidth > 0 ? o.lineWidth : 1.65;
       ctx.stroke();
       ctx.restore();
 
@@ -1966,7 +2052,7 @@
         ctx.fill();
 
         ctx.strokeStyle = COLORS.amberDark;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.arc(pivotX, pivotY, rArc, startA, endA, false);
         ctx.stroke();
@@ -1995,32 +2081,37 @@
 
       // 5. Taut string + pivot pin
       ctx.save();
-      ctx.strokeStyle = o.stringColor || COLORS.ink;
-      ctx.lineWidth = Number.isFinite(o.stringWidth) && o.stringWidth > 0 ? o.stringWidth : 1.6;
+      ctx.strokeStyle = o.stringColor || '#334155';
+      ctx.lineWidth = Number.isFinite(o.stringWidth) && o.stringWidth > 0 ? o.stringWidth : 1.75;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(pivotX, pivotY);
       ctx.lineTo(bobX, bobY);
       ctx.stroke();
 
-      ctx.fillStyle = COLORS.navy;
+      ctx.fillStyle = '#0F172A';
       ctx.beginPath();
-      ctx.arc(pivotX, pivotY, 3, 0, Math.PI * 2);
+      ctx.arc(pivotX, pivotY, 3.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // 6. Shaded circular bob + centered mass label
+      // 6. Machined metallic circular bob + subtle shadow & specular catchlight
       ctx.save();
-      var fillStyle = o.bobFill || COLORS.navy;
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+      ctx.shadowBlur = 7;
+      ctx.shadowOffsetY = 2.5;
+      var fillStyle = o.bobFill || '#0F172A';
       if (typeof ctx.createRadialGradient === 'function') {
         var grad = ctx.createRadialGradient(
-          bobX - r * 0.3,
-          bobY - r * 0.3,
-          r * 0.12,
+          bobX - r * 0.34,
+          bobY - r * 0.34,
+          r * 0.1,
           bobX,
           bobY,
           r
         );
-        grad.addColorStop(0, o.bobHighlight || '#3B4F7A');
+        grad.addColorStop(0, o.bobHighlight || '#64748B');
+        grad.addColorStop(0.55, '#1E293B');
         grad.addColorStop(1, fillStyle);
         ctx.fillStyle = grad;
       } else {
@@ -2029,8 +2120,11 @@
       ctx.beginPath();
       ctx.arc(bobX, bobY, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = o.bobStroke || COLORS.navy;
-      ctx.lineWidth = 1.6;
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = o.bobStroke || '#0F172A';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.restore();
 
@@ -2188,16 +2282,16 @@
     }
 
     var PARTICLE_PRESETS = Object.freeze({
-      medium: { radius: 4.5, fill: COLORS.navy, stroke: COLORS.white, strokeWidth: 1.2, halo: false, haloColor: null },
-      tracked: { radius: 6.5, fill: COLORS.amber, stroke: COLORS.amberDark, strokeWidth: 2.0, halo: true, haloColor: COLORS.amberTint, haloPad: 4 },
-      P: { radius: 6.5, fill: COLORS.amber, stroke: COLORS.amberDark, strokeWidth: 2.0, halo: true, haloColor: COLORS.amberTint, haloPad: 4 },
-      compare: { radius: 6.0, fill: COLORS.teal, stroke: '#115E59', strokeWidth: 2.0, halo: true, haloColor: COLORS.tealTint, haloPad: 4 },
-      Q: { radius: 6.0, fill: COLORS.teal, stroke: '#115E59', strokeWidth: 2.0, halo: true, haloColor: COLORS.tealTint, haloPad: 4 },
-      node: { radius: 5.0, fill: COLORS.white, stroke: COLORS.navy, strokeWidth: 2.2, halo: false, haloColor: null },
-      antinode: { radius: 6.0, fill: COLORS.amber, stroke: COLORS.amberDark, strokeWidth: 2.0, halo: true, haloColor: COLORS.amberTint, haloPad: 3.5 },
-      source: { radius: 6.0, fill: COLORS.crimson, stroke: COLORS.white, strokeWidth: 2.0, halo: true, haloColor: COLORS.crimsonTint, haloPad: 4 },
-      S: { radius: 6.0, fill: COLORS.crimson, stroke: COLORS.white, strokeWidth: 2.0, halo: true, haloColor: COLORS.crimsonTint, haloPad: 4 },
-      inactive: { radius: 3.8, fill: COLORS.white, stroke: COLORS.grid, strokeWidth: 1.5, halo: false, haloColor: null }
+      medium: { radius: 4.3, fill: '#1E293B', stroke: COLORS.white, strokeWidth: 1.4, halo: false, haloColor: null },
+      tracked: { radius: 6.4, fill: COLORS.amber, stroke: COLORS.white, strokeWidth: 2.2, outerRing: COLORS.amberDark, halo: true, haloColor: COLORS.amberTint, haloPad: 7.5 },
+      P: { radius: 6.4, fill: COLORS.amber, stroke: COLORS.white, strokeWidth: 2.2, outerRing: COLORS.amberDark, halo: true, haloColor: COLORS.amberTint, haloPad: 7.5 },
+      compare: { radius: 5.9, fill: COLORS.teal, stroke: COLORS.white, strokeWidth: 2.0, outerRing: '#0F766E', halo: true, haloColor: COLORS.tealTint, haloPad: 6.5 },
+      Q: { radius: 5.9, fill: COLORS.teal, stroke: COLORS.white, strokeWidth: 2.0, outerRing: '#0F766E', halo: true, haloColor: COLORS.tealTint, haloPad: 6.5 },
+      node: { radius: 5.0, fill: COLORS.white, stroke: COLORS.navy, strokeWidth: 2.3, halo: false, haloColor: null },
+      antinode: { radius: 5.8, fill: COLORS.amber, stroke: COLORS.white, strokeWidth: 2.0, outerRing: COLORS.amberDark, halo: true, haloColor: COLORS.amberTint, haloPad: 6.5 },
+      source: { radius: 6.0, fill: COLORS.crimson, stroke: COLORS.white, strokeWidth: 2.2, outerRing: '#BE123C', halo: true, haloColor: COLORS.crimsonTint, haloPad: 7.0 },
+      S: { radius: 6.0, fill: COLORS.crimson, stroke: COLORS.white, strokeWidth: 2.2, outerRing: '#BE123C', halo: true, haloColor: COLORS.crimsonTint, haloPad: 7.0 },
+      inactive: { radius: 3.6, fill: COLORS.white, stroke: 'rgba(148, 163, 184, 0.72)', strokeWidth: 1.5, halo: false, haloColor: null }
     });
 
     function drawParticle(ctx, x, y, opts) {
@@ -2209,21 +2303,31 @@
         typeof o.variant === 'string' && Object.prototype.hasOwnProperty.call(PARTICLE_PRESETS, o.variant);
       var preset = hasVariant ? PARTICLE_PRESETS[o.variant] : PARTICLE_PRESETS.medium;
       var scale = getVisualScale(o);
-      var r = Number.isFinite(o.radius) && o.radius > 0 ? o.radius : preset.radius * (o.projectionMode ? 1.12 : 1.0);
+      var r = Number.isFinite(o.radius) && o.radius > 0 ? o.radius : preset.radius * (o.projectionMode ? 1.14 : 1.0);
       var fill = o.fill !== undefined ? o.fill : preset.fill;
       var stroke = o.stroke !== undefined ? o.stroke : preset.stroke;
       var strokeWidth = Number.isFinite(o.strokeWidth) ? Math.max(0, o.strokeWidth) : preset.strokeWidth;
       var showHalo = o.halo !== undefined ? Boolean(o.halo) : preset.halo;
       var haloColor = o.haloColor || preset.haloColor;
-      var defaultHaloPad = preset.haloPad || 4;
+      var defaultHaloPad = preset.haloPad || 6;
       var haloPad = Number.isFinite(o.haloPad) ? Math.max(0, o.haloPad) : defaultHaloPad;
+      var outerRing = o.stroke === undefined ? preset.outerRing : null;
 
       if (ctx && Number.isFinite(r) && r > 0) {
         ctx.save();
         if (showHalo && haloColor && haloPad > 0 && r + haloPad > 0) {
-          ctx.fillStyle = haloColor;
+          var haloR = r + haloPad;
+          if (typeof ctx.createRadialGradient === 'function') {
+            var haloGrad = ctx.createRadialGradient(x, y, r * 0.45, x, y, haloR);
+            haloGrad.addColorStop(0, haloColor);
+            haloGrad.addColorStop(0.65, haloColor);
+            haloGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = haloGrad;
+          } else {
+            ctx.fillStyle = haloColor;
+          }
           ctx.beginPath();
-          ctx.arc(x, y, r + haloPad, 0, Math.PI * 2);
+          ctx.arc(x, y, haloR, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.fillStyle = fill;
@@ -2233,6 +2337,14 @@
         if (stroke && strokeWidth > 0) {
           ctx.strokeStyle = stroke;
           ctx.lineWidth = strokeWidth;
+          ctx.stroke();
+        }
+        if (outerRing && r >= 4) {
+          ctx.strokeStyle = outerRing;
+          ctx.globalAlpha = 0.72;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.arc(x, y, r + strokeWidth * 0.5, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.restore();
@@ -2402,9 +2514,10 @@
         ctx.globalAlpha = clamp(o.alpha, 0, 1);
       }
 
-      // Optional fill under curve down to fillBaselineY
+      // Optional fill under curve down to fillBaselineY (soft vertical gradient fade)
       if (o.fillColor && Number.isFinite(o.fillBaselineY)) {
-        ctx.fillStyle = o.fillColor;
+        var minY = o.fillBaselineY;
+        var maxY = o.fillBaselineY;
         var inFill = false;
         var hasFillSeg = false;
         var segStartX = 0;
@@ -2415,6 +2528,8 @@
           var fx = Array.isArray(fp) ? fp[0] : fp ? fp.x : NaN;
           var fy = Array.isArray(fp) ? fp[1] : fp ? fp.y : NaN;
           if (Number.isFinite(fx) && Number.isFinite(fy)) {
+            if (fy < minY) minY = fy;
+            if (fy > maxY) maxY = fy;
             if (!inFill) {
               segStartX = fx;
               ctx.moveTo(fx, o.fillBaselineY);
@@ -2438,6 +2553,29 @@
           ctx.closePath();
         }
         if (hasFillSeg) {
+          var useGrad = o.fillGradient !== false && typeof ctx.createLinearGradient === 'function';
+          var spanAbove = o.fillBaselineY - minY;
+          var spanBelow = maxY - o.fillBaselineY;
+          if (useGrad && (spanAbove > 3 || spanBelow > 3)) {
+            var gTop = minY;
+            var gBot = maxY;
+            var grad = ctx.createLinearGradient(0, gTop, 0, gBot);
+            var baseStop = gBot > gTop ? clamp((o.fillBaselineY - gTop) / (gBot - gTop), 0, 1) : 1;
+            if (spanAbove > 3 && spanBelow > 3) {
+              grad.addColorStop(0, o.fillColor);
+              grad.addColorStop(baseStop, 'rgba(255, 255, 255, 0)');
+              grad.addColorStop(1, o.fillColor);
+            } else if (spanAbove > 3) {
+              grad.addColorStop(0, o.fillColor);
+              grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            } else {
+              grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+              grad.addColorStop(1, o.fillColor);
+            }
+            ctx.fillStyle = grad;
+          } else {
+            ctx.fillStyle = o.fillColor;
+          }
           ctx.fill();
         }
       }

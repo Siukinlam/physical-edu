@@ -78,7 +78,7 @@
       Object.freeze({
         id: 'shm-max-disp',
         module: 'shm',
-        labelHtml: '最大位移释放 (<span class="var">φ</span><sub>0</sub> = <span class="var">π</span>/2)',
+        labelHtml: '最大位移释放 <span class="preset-meta">(<span class="var">φ</span><sub>0</sub> = <span class="var">π</span>/2)</span>',
         description: '从正向最大位移静止释放：瞬时速度为零，加速度与回复力最大，机械能全为势能',
         t: 0,
         playing: false,
@@ -97,7 +97,7 @@
       Object.freeze({
         id: 'shm-pendulum',
         module: 'shm',
-        labelHtml: '小角度单摆 (<span class="var">l</span> = 1.0 <span class="unit">m</span>)',
+        labelHtml: '小角度单摆 <span class="preset-meta">(<span class="var">l</span> = 1.0 <span class="unit">m</span>)</span>',
         description: '小角度单摆（最大摆角 5°）：周期由摆长与重力加速度决定，与质量及小摆角无关',
         t: 0,
         playing: true,
@@ -116,7 +116,7 @@
       Object.freeze({
         id: 'shm-high-freq',
         module: 'shm',
-        labelHtml: '大劲度高频 (<span class="var">k</span> = 64)',
+        labelHtml: '大劲度高频 <span class="preset-meta">(<span class="var">k</span> = 64)</span>',
         description: '劲度系数增大为 4 倍：角频率加倍、周期减半，同等振幅下最大回复力与总机械能显著增加',
         t: 0,
         playing: true,
@@ -244,7 +244,7 @@
       Object.freeze({
         id: 'compare-in-phase',
         module: 'compare',
-        labelHtml: '同相点 (<span class="op-greek">Δ</span><span class="var">x</span> = <span class="var">λ</span>)',
+        labelHtml: '同相点 <span class="preset-meta">(<span class="op-greek">Δ</span><span class="var">x</span> = <span class="var">λ</span>)</span>',
         description: '质点 P 与 Q 相距一个波长 λ，任意时刻位移、速度与加速度完全同步',
         t: 0.4,
         playing: true,
@@ -265,7 +265,7 @@
       Object.freeze({
         id: 'compare-anti-phase',
         module: 'compare',
-        labelHtml: '反相点 (<span class="op-greek">Δ</span><span class="var">x</span> = <span class="var">λ</span>/2)',
+        labelHtml: '反相点 <span class="preset-meta">(<span class="op-greek">Δ</span><span class="var">x</span> = <span class="var">λ</span>/2)</span>',
         description: '质点 P 与 Q 相距半个波长 λ/2，任意时刻位移与速度均大小相等、方向相反',
         t: 0.4,
         playing: true,
@@ -326,7 +326,7 @@
       Object.freeze({
         id: 'sup-standing',
         module: 'superposition',
-        labelHtml: '相干驻波（波节与波腹）',
+        labelHtml: '相干驻波 <span class="preset-meta">(波节与波腹)</span>',
         description: '等幅同频反向行波叠加形成驻波：波节静止不动（间距 λ/2），波腹振幅达 2A',
         t: 0,
         playing: true,
