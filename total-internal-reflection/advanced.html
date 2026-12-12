@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>光學三維可視化：全反射實驗室 · physical.edu.siukinlam.com</title>
+  <meta name="description" content="物理交互實驗室專題三：光學三維可視化與全反射（平面界面與斯涅耳窗、45° 全反射稜鏡、三維光導纖維、半圓柱玻璃磚、菲涅耳反射率曲線、漸逝波與白光臨界角色散）。" />
+  <style>
+    :root {
+      --background: #090d16;
+      --card: #111827;
+      --border: #263244;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --warning: #f59e0b;
+      --chart-1: #3b82f6;
+      --chart-2: #10b981;
+      --chart-3: #f59e0b;
+    }
+    :root.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --warning: #d97706;
+      --chart-1: #2563eb;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .title-row h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    .subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground); }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 500; border: 1px solid var(--border); background: var(--card);
+    }
+    .nav-wrap { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    .scene-tab {
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      white-space: nowrap; border: 1px solid var(--border); background: var(--card);
+      color: var(--foreground); transition: background 0.15s, border-color 0.15s;
+    }
+    .scene-tab:hover { border-color: var(--primary); }
+    .scene-tab.is-active {
+      background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+    }
+    .theme-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted-foreground);
+      white-space: nowrap;
+    }
+    .theme-btn:hover { color: var(--foreground); border-color: var(--primary); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(310px, 4fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .stage-col, .side-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 14px;
+    }
+    .viewport-card {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card);
+    }
+    #canvasHost { position: relative; width: 100%; height: 580px; }
+    @media (max-width: 640px) { #canvasHost { height: 390px; } }
+    #sceneCanvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #sceneCanvas:active { cursor: grabbing; }
+
+    .hud-tl {
+      position: absolute; top: 12px; left: 12px; pointer-events: none;
+      display: flex; flex-direction: column; gap: 6px; max-width: 72%;
+    }
+    .hud-pill {
+      pointer-events: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(6px);
+      font-size: 12px;
+    }
+    .hud-hint {
+      font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(6px);
+      color: var(--muted-foreground); width: fit-content;
+    }
+    .hud-tr {
+      position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .hud-group {
+      display: inline-flex; align-items: center; padding: 2px; border-radius: 8px;
+      border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 90%, transparent);
+      backdrop-filter: blur(6px); font-size: 12px;
+    }
+    .hud-group button { padding: 4px 8px; border-radius: 6px; }
+    .hud-group button:hover { background: color-mix(in srgb, var(--border) 55%, transparent); }
+    .hud-bottom {
+      position: absolute; bottom: 12px; left: 12px; right: 12px; pointer-events: none;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .hud-bottom > * { pointer-events: auto; }
+    .hud-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(6px);
+    }
+    .hud-btn:hover { background: color-mix(in srgb, var(--border) 55%, transparent); }
+
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 640px) { .metrics-grid { grid-template-columns: 1fr; } }
+    .metric-label { font-size: 12px; color: var(--muted-foreground); margin-bottom: 4px; }
+    .metric-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; }
+    .metric-sub { font-size: 12px; color: var(--muted-foreground); margin-top: 4px; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .section-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .link-btn { font-size: 12px; color: var(--muted-foreground); text-decoration: underline; }
+    .link-btn:hover { color: var(--foreground); }
+
+    .ctrl-stack { display: flex; flex-direction: column; gap: 12px; }
+    .ctrl-block { display: flex; flex-direction: column; gap: 6px; }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .muted { color: var(--muted-foreground); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .bold { font-weight: 600; }
+    .divider-top { padding-top: 10px; border-top: 1px solid var(--border); }
+    .divider-bot { padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none !important; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .preset-btn {
+      padding: 2px 8px; border-radius: 6px; font-size: 12px; border: 1px solid var(--border);
+    }
+    .preset-btn:hover { background: color-mix(in srgb, var(--border) 55%, transparent); }
+
+    /* Sub-control pill toggle compatibility */
+    #sceneSubControls .inline-flex {
+      display: inline-flex; border-radius: 8px; border: 1px solid var(--border);
+      padding: 2px; background: var(--background);
+    }
+    #sceneSubControls button {
+      padding: 4px 10px; border-radius: 6px; font-size: 12px;
+    }
+    #sceneSubControls button.is-active {
+      background: var(--primary); color: var(--primary-foreground); font-weight: 500;
+    }
+    #sceneSubControls .flex { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    #sceneSubControls .flex-col { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+
+    .layers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12px; }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 12px; }
+    input[type="checkbox"] { accent-color: var(--primary); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+      border-radius: 999px; background: var(--border); outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px;
+      border-radius: 999px; background: var(--primary); cursor: pointer;
+      border: 2px solid var(--card); box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+    }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 999px; border: 1px solid var(--border); }
+    .legend-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted-foreground); margin-top: 6px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-bar { width: 10px; height: 2px; border-radius: 2px; display: inline-block; }
+    .fresnel-wrap { width: 100%; height: 142px; position: relative; }
+    #fresnelCanvas { width: 100%; height: 100%; display: block; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted-foreground);
+      text-decoration: none; transition: border-color 0.15s, color 0.15s;
+    }
+    .back-link:hover { border-color: var(--primary); color: var(--foreground); }
+    .lab-hub-strip {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--card);
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .lab-hub-label { font-size: 12px; font-weight: 700; color: var(--muted-foreground); letter-spacing: 0.04em; }
+    .lab-hub-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 820px) { .lab-hub-links { grid-template-columns: 1fr; } }
+    .lab-hub-card {
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--background);
+      color: var(--foreground); text-decoration: none; transition: border-color 0.15s, transform 0.15s;
+    }
+    .lab-hub-card:hover { border-color: var(--primary); }
+    .lab-hub-card.is-current { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .lab-hub-mark {
+      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #ffffff; font-weight: 700; font-size: 14px; font-style: italic;
+      background: linear-gradient(145deg, #1E293B 0%, #0F172A 100%);
+    }
+    .lab-hub-mark-teal { background: linear-gradient(145deg, #0F766E 0%, #0D9488 100%); }
+    .lab-hub-mark-amber { background: linear-gradient(145deg, #B45309 0%, #D97706 100%); font-size: 13px; }
+    .lab-hub-mark-cobalt { background: linear-gradient(145deg, #1D4ED8 0%, #2563EB 100%); font-size: 13px; }
+    .lab-hub-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .lab-hub-copy strong { font-size: 13px; font-weight: 600; color: var(--foreground); }
+    .lab-hub-copy span { font-size: 12px; color: var(--muted-foreground); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <div class="title-row">
+          <a href="../index.html" class="back-link" title="返回物理交互實驗室首頁">← 實驗室首頁</a>
+          <h1>光學三維可視化 · 全反射實驗室</h1>
+          <span id="statusBadge" class="badge">全反射 TIR</span>
+        </div>
+        <p class="subtitle">拖曳旋轉三維視角 · 滾輪縮放 · 實時斯涅耳定律、菲涅耳能流與漸逝波模擬</p>
+      </div>
+      <nav class="nav-wrap" id="sceneTabs" aria-label="光學場景切換">
+        <button data-scene="planar" class="scene-tab is-active">平面界面與斯涅耳窗</button>
+        <button data-scene="prism" class="scene-tab">45° 全反射稜鏡</button>
+        <button data-scene="fiber" class="scene-tab">三維光導纖維</button>
+        <button data-scene="semicircle" class="scene-tab">半圓柱玻璃磚</button>
+        <button id="themeToggleBtn" class="theme-btn" type="button">淺色模式</button>
+      </nav>
+    </header>
+
+    <div class="workspace">
+      <section class="stage-col">
+        <div class="viewport-card">
+          <div id="canvasHost">
+            <canvas id="sceneCanvas"></canvas>
+            <div class="hud-tl">
+              <div class="hud-pill mono">
+                <span><span class="muted" id="hudAngleLabel">θ₁</span> <strong id="hudTheta1">45.0°</strong></span>
+                <span class="muted">|</span>
+                <span><span class="muted">θc</span> <strong id="hudThetaC">41.1°</strong></span>
+                <span class="muted">|</span>
+                <span><span class="muted">R</span> <strong id="hudR">100.0%</strong></span>
+                <span><span class="muted">T</span> <strong id="hudT">0.0%</strong></span>
+              </div>
+              <div id="hudHint" class="hud-hint">θ₁ &gt; θc：折射光完全消失，100% 能量發生全反射</div>
+            </div>
+            <div class="hud-tr">
+              <div class="hud-group">
+                <button id="camIso" title="三維等軸視角">3D</button>
+                <button id="camFront" title="正視剖面">剖面</button>
+                <button id="camTop" title="俯視視角">俯視</button>
+                <button id="camAuto" title="自動緩慢旋轉">旋轉</button>
+              </div>
+              <div class="hud-group">
+                <button id="zoomOut" title="縮小">−</button>
+                <button id="zoomIn" title="放大">+</button>
+              </div>
+            </div>
+            <div class="hud-bottom">
+              <div id="quickJumpBar" class="hud-group">
+                <button id="jumpRefract">折射 (θ &lt; θc)</button>
+                <button id="jumpCritical">臨界角 (θ = θc)</button>
+                <button id="jumpTIR">全反射 (θ &gt; θc)</button>
+              </div>
+              <button id="toggleAnim" class="hud-btn">暫停波動</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="card">
+            <div class="metric-label">斯涅耳定律 (Snell's Law)</div>
+            <div id="formulaSnell" class="metric-val">1.520·sin(45.0°) = 1.075 &gt; 1.000</div>
+            <div id="formulaSnellSub" class="metric-sub">無實數折射角 → 發生全反射</div>
+          </div>
+          <div class="card">
+            <div class="metric-label" id="metric2Label">臨界角條件 (n₁ &gt; n₂)</div>
+            <div id="metric2Val" class="metric-val">θc = arcsin(n₂/n₁) = 41.14°</div>
+            <div id="metric2Sub" class="metric-sub">光密介質射向光疏介質</div>
+          </div>
+          <div class="card">
+            <div class="metric-label" id="metric3Label">漸逝波穿透深度 dp</div>
+            <div id="metric3Val" class="metric-val">215 nm (0.40λ)</div>
+            <div id="metric3Sub" class="metric-sub">電磁場沿界面指數衰減滲入光疏介質</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <div class="card ctrl-stack">
+          <div class="section-head" style="margin-bottom:0">
+            <h2>光學參數控制</h2>
+            <button id="resetBtn" class="link-btn">重設預設</button>
+          </div>
+          <div id="sceneSubControls" class="divider-bot"></div>
+          <div class="ctrl-block">
+            <div class="ctrl-row">
+              <label for="angleSlider" id="angleSliderLabel" class="muted">入射角 θ₁</label>
+              <span id="angleReadout" class="mono bold">45.0°</span>
+            </div>
+            <input id="angleSlider" type="range" min="0" max="88" step="0.2" value="45" />
+            <div class="ctrl-row mono muted">
+              <span id="angleMinTick">0°</span>
+              <span id="angleCritTick" style="color:var(--primary)">θc ≈ 41.1°</span>
+              <span id="angleMaxTick">88°</span>
+            </div>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="ctrl-row">
+              <label for="n1Slider" id="n1Label" class="muted">介質 1 折射率 n₁（入射側）</label>
+              <span id="n1Readout" class="mono bold">1.520</span>
+            </div>
+            <input id="n1Slider" type="range" min="1.00" max="2.50" step="0.005" value="1.52" />
+            <div class="preset-row" id="n1Presets">
+              <button data-n1="1.333" class="preset-btn">水 1.33</button>
+              <button data-n1="1.520" class="preset-btn">玻璃 1.52</button>
+              <button data-n1="1.650" class="preset-btn">火石 1.65</button>
+              <button data-n1="2.417" class="preset-btn">鑽石 2.42</button>
+            </div>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="ctrl-row">
+              <label for="n2Slider" id="n2Label" class="muted">介質 2 折射率 n₂（折射側）</label>
+              <span id="n2Readout" class="mono bold">1.000</span>
+            </div>
+            <input id="n2Slider" type="range" min="1.00" max="2.20" step="0.005" value="1.00" />
+            <div class="preset-row" id="n2Presets">
+              <button data-n2="1.000" class="preset-btn">空氣 1.00</button>
+              <button data-n2="1.333" class="preset-btn">水 1.33</button>
+              <button data-n2="1.440" class="preset-btn">包層 1.44</button>
+              <button data-n2="1.520" class="preset-btn">玻璃 1.52</button>
+            </div>
+          </div>
+
+          <div class="ctrl-block divider-top">
+            <div class="ctrl-row">
+              <label for="lambdaSlider" class="muted">光源波長 λ / 色散</label>
+              <span style="display:inline-flex;align-items:center;gap:6px">
+                <span id="lambdaSwatch" class="swatch"></span>
+                <span id="lambdaReadout" class="mono bold">532 nm</span>
+              </span>
+            </div>
+            <input id="lambdaSlider" type="range" min="400" max="700" step="1" value="532" />
+            <label class="check-label">
+              <input id="whiteLightToggle" type="checkbox" />
+              <span>白光複色色散（臨界角分光）</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head"><h2>三維教學圖層</h2></div>
+          <div class="layers-grid">
+            <label class="check-label"><input id="layerCone" type="checkbox" checked /><span id="layerConeLabel">臨界角圓錐</span></label>
+            <label class="check-label"><input id="layerWaves" type="checkbox" checked /><span>動態光波 / 光速差</span></label>
+            <label class="check-label"><input id="layerEvanescent" type="checkbox" checked /><span>漸逝波滲透場</span></label>
+            <label class="check-label"><input id="layerLabels" type="checkbox" checked /><span>法線與角度標註</span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>菲涅耳反射率曲線 R(θ)</h2>
+            <span id="brewsterReadout" class="mono muted" style="font-size:12px">θB = 33.3°</span>
+          </div>
+          <div class="fresnel-wrap"><canvas id="fresnelCanvas"></canvas></div>
+          <div class="legend-row mono">
+            <span class="legend-item"><span class="legend-bar" style="background:var(--chart-1)"></span><span>R (自然光)</span></span>
+            <span class="legend-item"><span class="legend-bar" style="background:var(--chart-2)"></span><span>Rs (s偏振)</span></span>
+            <span class="legend-item"><span class="legend-bar" style="background:var(--chart-3)"></span><span>Rp (p偏振)</span></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="lab-hub-strip" aria-label="物理交互實驗室系列專題導航">
+      <span class="lab-hub-label">物理交互實驗室 · 系列專題</span>
+      <div class="lab-hub-links">
+        <a href="../index.html" class="lab-hub-card">
+          <span class="lab-hub-mark">ω</span>
+          <span class="lab-hub-copy">
+            <strong>專題一：簡諧運動與機械波</strong>
+            <span>彈簧振子與單擺 · 機械波形成 · 雙圖辨析 · 疊加與駐波</span>
+          </span>
+        </a>
+        <a href="../interference-diffraction/index.html" class="lab-hub-card">
+          <span class="lab-hub-mark lab-hub-mark-teal">λ</span>
+          <span class="lab-hub-copy">
+            <strong>專題二：波的干涉與衍射</strong>
+            <span>雙波源二維干涉 · 相干條件 · 單縫惠更斯衍射 · 障礙物與雙縫綜合</span>
+          </span>
+        </a>
+        <a href="index.html" class="lab-hub-card is-current" aria-current="page">
+          <span class="lab-hub-mark lab-hub-mark-amber">θc</span>
+          <span class="lab-hub-copy">
+            <strong>專題三：三維光學與全反射（當前）</strong>
+            <span>平面界面與斯涅耳窗 · 45° 全反射稜鏡 · 三維光導纖維 · 半圓柱玻璃磚</span>
+          </span>
+        </a>
+        <a href="../double-slit/index.html" class="lab-hub-card">
+          <span class="lab-hub-mark lab-hub-mark-cobalt">Δx</span>
+          <span class="lab-hub-copy">
+            <strong>專題四：楊氏雙縫干涉</strong>
+            <span>光路與光程差 · 真實白光彩色條紋 · 螺旋測微器測波長 · 繞射包絡與缺級</span>
+          </span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // Math & 3D Vector Utilities
+  // =========================================================================
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  const v3 = (x, y, z) => ({ x, y, z });
+  const vAdd = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+  const vSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+  const vScale = (a, s) => ({ x: a.x * s, y: a.y * s, z: a.z * s });
+  const vDot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const vCross = (a, b) => ({
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x
+  });
+  const vLen = (a) => Math.hypot(a.x, a.y, a.z);
+  const vNorm = (a) => {
+    const l = vLen(a) || 1;
+    return { x: a.x / l, y: a.y / l, z: a.z / l };
+  };
+
+  // Wavelength (nm) to vibrant RGB
+  function wavelengthToRGB(nm) {
+    let r = 0, g = 0, b = 0;
+    if (nm >= 380 && nm < 440) {
+      r = -(nm - 440) / (440 - 380); b = 1;
+    } else if (nm >= 440 && nm < 490) {
+      g = (nm - 440) / (490 - 440); b = 1;
+    } else if (nm >= 490 && nm < 510) {
+      g = 1; b = -(nm - 510) / (510 - 490);
+    } else if (nm >= 510 && nm < 580) {
+      r = (nm - 510) / (580 - 510); g = 1;
+    } else if (nm >= 580 && nm < 645) {
+      r = 1; g = -(nm - 645) / (645 - 580);
+    } else if (nm >= 645 && nm <= 750) {
+      r = 1;
+    }
+    let factor = 1;
+    if (nm >= 380 && nm < 420) factor = 0.45 + 0.55 * (nm - 380) / 40;
+    else if (nm > 660) factor = 0.55 + 0.45 * (750 - nm) / 90;
+    const gamma = 0.82;
+    return {
+      r: Math.round(255 * Math.pow(clamp(r * factor, 0, 1), gamma)),
+      g: Math.round(255 * Math.pow(clamp(g * factor, 0, 1), gamma)),
+      b: Math.round(255 * Math.pow(clamp(b * factor, 0, 1), gamma))
+    };
+  }
+
+  function rgbStr(c, a = 1) {
+    return `rgba(${c.r}, ${c.g}, ${c.b}, ${clamp(a, 0, 1).toFixed(3)})`;
+  }
+
+  // Cauchy dispersion offset around 532nm
+  function dispersedIndex(nBase, lambdaNm, isDispersionOn) {
+    if (!isDispersionOn || nBase <= 1.005) return nBase;
+    // Physically motivated Cauchy dispersion scaled to be clearly legible in white-light mode
+    const lamUm = lambdaNm / 1000;
+    const lamRef = 0.532;
+    const strength = 0.011 * (nBase - 1.0) * 1.9;
+    return Math.max(1.0, nBase + strength * (1 / (lamUm * lamUm) - 1 / (lamRef * lamRef)));
+  }
+
+  // Exact Fresnel reflectance & transmittance
+  function calcFresnel(thetaRad, n1, n2) {
+    const sin1 = Math.sin(thetaRad);
+    const cos1 = Math.max(1e-6, Math.cos(thetaRad));
+    const ratio = n1 / n2;
+    const sin2 = ratio * sin1;
+    const hasCrit = n1 > n2 + 1e-6;
+    const thetaC = hasCrit ? Math.asin(clamp(n2 / n1, 0, 1)) : null;
+
+    if (sin2 >= 1 - 1e-9) {
+      // Total Internal Reflection
+      const radicand = Math.max(0, sin1 * sin1 - (n2 / n1) * (n2 / n1));
+      const root = Math.sqrt(radicand);
+      const phaseS = 2 * Math.atan2(root, cos1);
+      const phaseP = 2 * Math.atan2(root, (n2 / n1) * (n2 / n1) * cos1);
+      return {
+        isTIR: true,
+        isCritical: Math.abs(sin2 - 1) < 0.004,
+        theta2: Math.PI / 2,
+        Rs: 1, Rp: 1, R: 1, T: 0,
+        thetaC,
+        phaseS, phaseP
+      };
+    }
+
+    const theta2 = Math.asin(clamp(sin2, -1, 1));
+    const cos2 = Math.max(1e-6, Math.cos(theta2));
+    const rs = (n1 * cos1 - n2 * cos2) / (n1 * cos1 + n2 * cos2);
+    const rp = (n2 * cos1 - n1 * cos2) / (n2 * cos1 + n1 * cos2);
+    const Rs = clamp(rs * rs, 0, 1);
+    const Rp = clamp(rp * rp, 0, 1);
+    const R = 0.5 * (Rs + Rp);
+    const T = clamp(1 - R, 0, 1);
+    return {
+      isTIR: false,
+      isCritical: hasCrit && Math.abs(thetaRad - thetaC) < 0.006,
+      theta2,
+      Rs, Rp, R, T,
+      thetaC,
+      phaseS: 0, phaseP: 0
+    };
+  }
+
+  // Vector reflection and refraction (d is unit incoming direction, n is unit normal pointing AGAINST d)
+  function reflectVec(d, n) {
+    const dn = vDot(d, n);
+    return vNorm(vSub(d, vScale(n, 2 * dn)));
+  }
+
+  function refractVec(d, n, n1, n2) {
+    // Ensure n opposes d
+    let normal = n;
+    let cosI = -vDot(d, normal);
+    if (cosI < 0) {
+      normal = vScale(normal, -1);
+      cosI = -cosI;
+    }
+    const theta1 = Math.acos(clamp(cosI, 0, 1));
+    const fres = calcFresnel(theta1, n1, n2);
+    const rDir = reflectVec(d, normal);
+    if (fres.isTIR) {
+      return { fres, theta1, rDir, tDir: null, normal };
+    }
+    const eta = n1 / n2;
+    const k = 1 - eta * eta * (1 - cosI * cosI);
+    const tDir = vNorm(vAdd(vScale(d, eta), vScale(normal, eta * cosI - Math.sqrt(Math.max(0, k)))));
+    return { fres, theta1, rDir, tDir, normal };
+  }
+
+  // =========================================================================
+  // Application State
+  // =========================================================================
+  const state = {
+    scene: 'planar', // 'planar' | 'prism' | 'fiber' | 'semicircle'
+    angleDeg: 45.0,
+    n1: 1.520,
+    n2: 1.000,
+    lambdaNm: 532,
+    whiteLight: false,
+    // Scene-specific options
+    planarPointSource: false,
+    prismMode: '90', // '90' | '180'
+    fiberSkew: 0.0,  // 0..0.78
+    // Visual layers
+    layerCone: true,
+    layerWaves: true,
+    layerEvanescent: true,
+    layerLabels: true,
+    animPlaying: true,
+    autoOrbit: false,
+    phase: 0,
+    // Camera
+    cam: {
+      yaw: 0.56,
+      pitch: 0.34,
+      dist: 9.8,
+      targetYaw: 0.56,
+      targetPitch: 0.34,
+      targetDist: 9.8
+    }
+  };
+
+  const SCENE_DEFAULTS = {
+    planar: {
+      angleDeg: 45.0, n1: 1.520, n2: 1.000,
+      yaw: 0.56, pitch: 0.34, dist: 9.8,
+      angleMin: 0, angleMax: 88, angleLabel: '入射角 θ₁'
+    },
+    prism: {
+      angleDeg: 0.0, n1: 1.520, n2: 1.000,
+      yaw: 0.42, pitch: 0.28, dist: 9.4,
+      angleMin: -28, angleMax: 28, angleLabel: '光束偏角 Δθ（相對水平）'
+    },
+    fiber: {
+      angleDeg: 28.0, n1: 1.520, n2: 1.380,
+      yaw: 0.52, pitch: 0.30, dist: 10.6,
+      angleMin: 0, angleMax: 78, angleLabel: '光纖端面入射角 θ₀'
+    },
+    semicircle: {
+      angleDeg: 45.0, n1: 1.520, n2: 1.000,
+      yaw: 0.50, pitch: 0.52, dist: 9.6,
+      angleMin: 0, angleMax: 86, angleLabel: '半圓磚入射角 θ₁'
+    }
+  };
+
+  const WHITE_SPECTRUM = [425, 465, 505, 545, 585, 622, 665];
+
+  // =========================================================================
+  // Theme Detection (Light & Dark live sync)
+  // =========================================================================
+  function getThemePalette() {
+    const cs = getComputedStyle(document.documentElement);
+    const bgStr = cs.getPropertyValue('--background').trim();
+    let isLight = document.documentElement.classList.contains('light');
+    if (!isLight && bgStr) {
+      const m = bgStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (m) {
+        const lum = 0.299 * (+m[1]) + 0.587 * (+m[2]) + 0.114 * (+m[3]);
+        isLight = lum > 140;
+      } else if (bgStr.startsWith('#')) {
+        const hex = bgStr.slice(1);
+        const full = hex.length === 3 ? hex.split('').map(c => c + c).join('') : hex;
+        if (full.length >= 6) {
+          const r = parseInt(full.slice(0, 2), 16);
+          const g = parseInt(full.slice(2, 4), 16);
+          const b = parseInt(full.slice(4, 6), 16);
+          isLight = (0.299 * r + 0.587 * g + 0.114 * b) > 140;
+        }
+      }
+    }
+    const fg = cs.getPropertyValue('--foreground').trim() || (isLight ? '#18181b' : '#f4f4f5');
+    const muted = cs.getPropertyValue('--muted-foreground').trim() || (isLight ? '#52525b' : '#a1a1aa');
+    const border = cs.getPropertyValue('--border').trim() || (isLight ? '#e4e4e7' : '#27272a');
+    const chart1 = cs.getPropertyValue('--chart-1').trim() || '#3b82f6';
+    const chart2 = cs.getPropertyValue('--chart-2').trim() || '#10b981';
+    const chart3 = cs.getPropertyValue('--chart-3').trim() || '#f59e0b';
+    const primary = cs.getPropertyValue('--primary').trim() || '#2563eb';
+
+    return isLight ? {
+      isLight: true,
+      stageTop: '#f3f6fb',
+      stageBot: '#e5ecf6',
+      gridLine: 'rgba(30, 58, 95, 0.08)',
+      glassBase: [115, 178, 226],
+      glassEdge: 'rgba(35, 95, 152, 0.48)',
+      glassSpec: 'rgba(255, 255, 255, 0.72)',
+      cladBase: [152, 174, 202],
+      cladEdge: 'rgba(72, 102, 140, 0.34)',
+      interfaceTint: 'rgba(56, 130, 198, 0.14)',
+      normalLine: 'rgba(42, 56, 78, 0.58)',
+      coneFill: 'rgba(217, 119, 6, 0.11)',
+      coneStroke: 'rgba(180, 83, 9, 0.78)',
+      evanColor: [217, 119, 6],
+      labelBg: 'rgba(255, 255, 255, 0.86)',
+      labelBorder: 'rgba(15, 23, 42, 0.14)',
+      labelText: '#0f172a',
+      beamBlend: 'source-over',
+      beamGlowAlpha: 0.34,
+      protractorStroke: 'rgba(30, 41, 59, 0.34)',
+      protractorText: 'rgba(30, 41, 59, 0.74)',
+      fg, muted, border, chart1, chart2, chart3, primary
+    } : {
+      isLight: false,
+      stageTop: '#0b1220',
+      stageBot: '#060a13',
+      gridLine: 'rgba(148, 197, 255, 0.07)',
+      glassBase: [66, 148, 224],
+      glassEdge: 'rgba(130, 204, 255, 0.45)',
+      glassSpec: 'rgba(220, 242, 255, 0.42)',
+      cladBase: [100, 130, 175],
+      cladEdge: 'rgba(148, 184, 235, 0.28)',
+      interfaceTint: 'rgba(90, 180, 255, 0.14)',
+      normalLine: 'rgba(203, 213, 225, 0.54)',
+      coneFill: 'rgba(251, 191, 36, 0.10)',
+      coneStroke: 'rgba(251, 191, 36, 0.78)',
+      evanColor: [251, 191, 36],
+      labelBg: 'rgba(11, 18, 32, 0.84)',
+      labelBorder: 'rgba(148, 163, 184, 0.26)',
+      labelText: '#f1f5f9',
+      beamBlend: 'lighter',
+      beamGlowAlpha: 0.42,
+      protractorStroke: 'rgba(203, 213, 225, 0.30)',
+      protractorText: 'rgba(226, 232, 240, 0.72)',
+      fg, muted, border, chart1, chart2, chart3, primary
+    };
+  }
+
+  // =========================================================================
+  // Custom 3D Projection & Camera Engine
+  // =========================================================================
+  const sceneCanvas = document.getElementById('sceneCanvas');
+  const ctx = sceneCanvas.getContext('2d');
+  const fresnelCanvas = document.getElementById('fresnelCanvas');
+  const fCtx = fresnelCanvas.getContext('2d');
+
+  let viewW = 800, viewH = 520, dpr = 1;
+
+  function buildCameraBasis() {
+    const { yaw, pitch, dist } = state.cam;
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const pos = v3(dist * cp * sy, dist * sp, dist * cp * cy);
+    const forward = vNorm(vScale(pos, -1));
+    const worldUp = v3(0, 1, 0);
+    const right = vNorm(vCross(forward, worldUp));
+    const up = vCross(right, forward);
+    const focal = Math.min(viewW, viewH) * 1.18;
+    return { pos, forward, right, up, focal };
+  }
+
+  function projectPoint(p, cam) {
+    const rel = vSub(p, cam.pos);
+    const cx = vDot(rel, cam.right);
+    const cy = vDot(rel, cam.up);
+    const cz = vDot(rel, cam.forward);
+    const depth = Math.max(0.25, cz);
+    const scale = cam.focal / depth;
+    return {
+      x: viewW * 0.5 + cx * scale,
+      y: viewH * 0.5 - cy * scale,
+      z: cz,
+      scale,
+      visible: cz > 0.25
+    };
+  }
+
+  // =========================================================================
+  // 3D Drawing Primitives
+  // =========================================================================
+  function drawPoly3D(pts3, normal, cam, style) {
+    const proj = pts3.map(p => projectPoint(p, cam));
+    if (proj.some(p => !p.visible)) return;
+    const center = pts3.reduce((acc, p) => vAdd(acc, p), v3(0, 0, 0));
+    const c = vScale(center, 1 / pts3.length);
+    const viewDir = vNorm(vSub(cam.pos, c));
+    const facing = vDot(normal, viewDir);
+
+    ctx.beginPath();
+    ctx.moveTo(proj[0].x, proj[0].y);
+    for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+    ctx.closePath();
+
+    if (style.fill) {
+      ctx.fillStyle = style.fill(facing, normal, viewDir);
+      ctx.fill();
+    }
+    if (style.stroke) {
+      ctx.strokeStyle = style.stroke;
+      ctx.lineWidth = style.lineWidth || 1;
+      ctx.stroke();
+    }
+  }
+
+  // Build shaded glass face list & split back/front for two-pass volumetric containment
+  function renderGlassMesh(faces, cam, pal, isCladding = false) {
+    const keyLight = vNorm(v3(0.45, 0.82, 0.35));
+    const prepared = [];
+    for (const f of faces) {
+      const center = vScale(f.pts.reduce((a, b) => vAdd(a, b), v3(0, 0, 0)), 1 / f.pts.length);
+      const viewDir = vNorm(vSub(cam.pos, center));
+      const facing = vDot(f.normal, viewDir);
+      const depth = vDot(vSub(center, cam.pos), cam.forward);
+      prepared.push({ ...f, center, viewDir, facing, depth });
+    }
+    const back = prepared.filter(f => f.facing < 0).sort((a, b) => b.depth - a.depth);
+    const front = prepared.filter(f => f.facing >= 0).sort((a, b) => b.depth - a.depth);
+
+    const drawSet = (list, isFront) => {
+      const base = isCladding ? pal.cladBase : pal.glassBase;
+      const edge = isCladding ? pal.cladEdge : pal.glassEdge;
+      for (const f of list) {
+        const ndv = Math.abs(f.facing);
+        const fresnel = Math.pow(1 - clamp(ndv, 0, 1), 2.4);
+        const diff = Math.max(0, vDot(f.normal, keyLight));
+        const halfVec = vNorm(vAdd(keyLight, f.viewDir));
+        const spec = Math.pow(Math.max(0, vDot(f.normal, halfVec)), 28);
+        const nBoost = clamp((state.n1 - 1.0) / 1.5, 0.08, 1.0);
+
+        let alpha;
+        if (isCladding) {
+          alpha = isFront ? (0.04 + 0.14 * fresnel) : (0.03 + 0.06 * fresnel);
+        } else {
+          const baseOp = f.opacityScale !== undefined ? f.opacityScale : 1.0;
+          alpha = baseOp * (isFront
+            ? (0.07 + 0.13 * nBoost + 0.24 * fresnel)
+            : (0.06 + 0.10 * nBoost + 0.08 * fresnel));
+        }
+
+        const lift = Math.round(diff * 24 + (isFront ? spec * 78 : 0));
+        const r = clamp(base[0] + lift, 0, 255);
+        const g = clamp(base[1] + lift, 0, 255);
+        const b = clamp(base[2] + lift, 0, 255);
+
+        const proj = f.pts.map(p => projectPoint(p, cam));
+        if (proj.some(p => !p.visible)) continue;
+        ctx.beginPath();
+        ctx.moveTo(proj[0].x, proj[0].y);
+        for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+        ctx.closePath();
+
+        ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+        ctx.fill();
+
+        if (isFront && spec > 0.25 && !isCladding) {
+          ctx.fillStyle = pal.glassSpec.replace(/[\d.]+\)$/, `${(spec * 0.28).toFixed(3)})`);
+          ctx.fill();
+        }
+
+        if (!f.noEdge) {
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = isFront ? 1.15 : 0.7;
+          ctx.stroke();
+        }
+      }
+    };
+
+    return {
+      drawBack: () => drawSet(back, false),
+      drawFront: () => drawSet(front, true)
+    };
+  }
+
+  // Draw glowing 3D laser beam with optional animated waves & photon pulses
+  function drawLaserBeam(p0, p1, colorRGB, intensity, mediumN, cam, pal, opts = {}) {
+    if (intensity < 0.015) return;
+    const a = projectPoint(p0, cam);
+    const b = projectPoint(p1, cam);
+    if (!a.visible || !b.visible) return;
+
+    const visI = Math.pow(clamp(intensity, 0, 1), 0.58);
+    const thin = opts.thin ? 0.62 : 1.0;
+    const isNearWhite = colorRGB.r > 230 && colorRGB.g > 230 && colorRGB.b > 230;
+    const drawCol = (pal.isLight && isNearWhite) ? { r: 71, g: 85, b: 105 } : colorRGB;
+
+    ctx.save();
+    if (pal.beamBlend === 'lighter' && !opts.solidBlend) {
+      ctx.globalCompositeOperation = 'lighter';
+    }
+    ctx.lineCap = 'round';
+
+    // Outer halo
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = rgbStr(drawCol, pal.beamGlowAlpha * visI * (opts.haloScale || 1));
+    ctx.lineWidth = (12 * thin) * (0.45 + 0.55 * visI);
+    ctx.stroke();
+
+    // Mid energy
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = rgbStr(drawCol, (pal.isLight && isNearWhite ? 0.68 : 0.78) * visI);
+    ctx.lineWidth = (4.6 * thin) * (0.45 + 0.55 * visI);
+    ctx.stroke();
+
+    // Hot white-tinted core
+    const coreC = pal.isLight
+      ? (isNearWhite
+          ? { r: 255, g: 255, b: 255 }
+          : { r: Math.round(colorRGB.r * 0.78), g: Math.round(colorRGB.g * 0.78), b: Math.round(colorRGB.b * 0.78) })
+      : { r: Math.min(255, colorRGB.r + 120), g: Math.min(255, colorRGB.g + 120), b: Math.min(255, colorRGB.b + 120) };
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = rgbStr(coreC, 0.95 * visI);
+    ctx.lineWidth = (2.0 * thin) * (0.55 + 0.45 * visI);
+    ctx.stroke();
+    ctx.restore();
+
+    // Direction arrowhead
+    if (opts.arrow !== false && visI > 0.14) {
+      const tPos = opts.arrowT !== undefined ? opts.arrowT : 0.55;
+      const tip3 = vAdd(p0, vScale(vSub(p1, p0), tPos));
+      const tip = projectPoint(tip3, cam);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len2 = Math.hypot(dx, dy);
+      if (len2 > 22) {
+        const ux = dx / len2, uy = dy / len2;
+        const px = -uy, py = ux;
+        const sz = (8.5 * thin) * (0.65 + 0.35 * visI);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(tip.x + ux * sz * 0.6, tip.y + uy * sz * 0.6);
+        ctx.lineTo(tip.x - ux * sz * 0.75 + px * sz * 0.52, tip.y - uy * sz * 0.75 + py * sz * 0.52);
+        ctx.lineTo(tip.x - ux * sz * 0.75 - px * sz * 0.52, tip.y - uy * sz * 0.75 - py * sz * 0.52);
+        ctx.closePath();
+        ctx.fillStyle = rgbStr(colorRGB, 0.95 * visI);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Animated transverse light wave + phase-speed photon pulses
+    if (state.layerWaves && !opts.noWave && visI > 0.16) {
+      const seg = vSub(p1, p0);
+      const segLen = vLen(seg);
+      if (segLen > 0.35) {
+        const dir = vScale(seg, 1 / segLen);
+        // Perpendicular wave oscillation axis in incidence plane or perpendicular to camera
+        let perp = vCross(dir, v3(0, 0, 1));
+        if (vLen(perp) < 0.15) perp = vCross(dir, v3(0, 1, 0));
+        perp = vNorm(perp);
+
+        const k = 4.6 * mediumN; // shorter wavelength in denser medium!
+        const amp = (0.145 * thin) * visI;
+        const steps = Math.max(18, Math.round(segLen * 16));
+        const phaseOffset = opts.phaseOffset || 0;
+
+        ctx.save();
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= steps; i++) {
+          const s = (i / steps) * segLen;
+          const env = Math.sin(Math.PI * clamp(i / steps, 0, 1));
+          const envSmooth = Math.min(1, env * 4.5);
+          const wave = Math.sin(k * s - state.phase * 4.2 + phaseOffset) * amp * envSmooth;
+          const pt3 = vAdd(vAdd(p0, vScale(dir, s)), vScale(perp, wave));
+          const pr = projectPoint(pt3, cam);
+          if (!pr.visible) continue;
+          if (!started) { ctx.moveTo(pr.x, pr.y); started = true; }
+          else ctx.lineTo(pr.x, pr.y);
+        }
+        ctx.strokeStyle = rgbStr(colorRGB, 0.55 * visI);
+        ctx.lineWidth = 1.35 * thin;
+        ctx.stroke();
+
+        // Traveling photon wave packets moving at phase velocity v = c / n
+        const speed = 1.35 / Math.max(1.0, mediumN);
+        const spacing = 1.45 / Math.max(1.0, mediumN * 0.72);
+        const offset = ((state.phase * speed) % spacing + spacing) % spacing;
+        for (let s = offset; s < segLen; s += spacing) {
+          const pt3 = vAdd(p0, vScale(dir, s));
+          const pr = projectPoint(pt3, cam);
+          if (!pr.visible) continue;
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, (3.0 * thin) * (0.6 + 0.4 * visI), 0, Math.PI * 2);
+          ctx.fillStyle = pal.isLight ? rgbStr(colorRGB, 0.9 * visI) : `rgba(255,255,255,${(0.92 * visI).toFixed(3)})`;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawLine3D(p0, p1, color, width, dash, cam) {
+    const a = projectPoint(p0, cam);
+    const b = projectPoint(p1, cam);
+    if (!a.visible || !b.visible) return;
+    ctx.save();
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLabel3D(pt3, text, cam, pal, opts = {}) {
+    if (!state.layerLabels && !opts.force) return;
+    const pr = projectPoint(pt3, cam);
+    if (!pr.visible) return;
+    const x = pr.x + (opts.dx || 0);
+    const y = pr.y + (opts.dy || 0);
+    ctx.save();
+    ctx.font = opts.font || '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const w = ctx.measureText(text).width;
+    const padX = 6, h = 20;
+    const rx = x - w * 0.5 - padX;
+    const ry = y - h * 0.5;
+
+    ctx.fillStyle = pal.labelBg;
+    ctx.strokeStyle = opts.borderColor || pal.labelBorder;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, w + padX * 2, h, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = opts.color || pal.labelText;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
+  // Draw a 3D angle arc sector between two unit vectors u1, u2 originating at center
+  function drawAngleArc3D(origin, u1, u2, radius, color, label, cam, pal, labelOpts = {}) {
+    if (!state.layerLabels) return;
+    const dot = clamp(vDot(u1, u2), -1, 1);
+    const ang = Math.acos(dot);
+    if (ang < 0.03) return;
+    const steps = 18;
+    const pts = [];
+    // Slerp between u1 and u2
+    const sinA = Math.sin(ang);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      let dir;
+      if (sinA < 1e-4) dir = u1;
+      else {
+        const w1 = Math.sin((1 - t) * ang) / sinA;
+        const w2 = Math.sin(t * ang) / sinA;
+        dir = vNorm(vAdd(vScale(u1, w1), vScale(u2, w2)));
+      }
+      pts.push(vAdd(origin, vScale(dir, radius)));
+    }
+    const oP = projectPoint(origin, cam);
+    const proj = pts.map(p => projectPoint(p, cam));
+    if (!oP.visible || proj.some(p => !p.visible)) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(oP.x, oP.y);
+    for (const p of proj) ctx.lineTo(p.x, p.y);
+    ctx.closePath();
+    ctx.fillStyle = color.replace(/[\d.]+\)$/, '0.16)');
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(proj[0].x, proj[0].y);
+    for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+
+    if (label) {
+      const midDir = vNorm(vAdd(u1, u2));
+      const rOff = labelOpts.radiusOffset !== undefined ? labelOpts.radiusOffset : 0.44;
+      drawLabel3D(vAdd(origin, vScale(midDir, radius + rOff)), label, cam, pal, { color, ...labelOpts });
+    }
+  }
+
+  // Draw 3D Critical Cone (apex at origin, opening along axisDir with half-angle thetaC)
+  function drawCone3D(apex, axisDir, halfAngle, height, cam, pal, labelText, labelOpts = {}) {
+    if (!state.layerCone || halfAngle <= 0.02 || halfAngle >= Math.PI / 2 - 0.01) return;
+    const radius = height * Math.tan(halfAngle);
+    const maxR = Math.min(radius, 3.8);
+    const effH = radius > 3.8 ? 3.8 / Math.tan(halfAngle) : height;
+
+    // Build orthonormal basis around axisDir
+    let ref = Math.abs(axisDir.y) < 0.9 ? v3(0, 1, 0) : v3(1, 0, 0);
+    const b1 = vNorm(vCross(axisDir, ref));
+    const b2 = vNorm(vCross(axisDir, b1));
+
+    const segs = 36;
+    const ring = [];
+    for (let i = 0; i <= segs; i++) {
+      const phi = (i / segs) * Math.PI * 2;
+      const offset = vAdd(vScale(b1, Math.cos(phi) * maxR), vScale(b2, Math.sin(phi) * maxR));
+      ring.push(vAdd(vAdd(apex, vScale(axisDir, effH)), offset));
+    }
+
+    const apexP = projectPoint(apex, cam);
+    if (!apexP.visible) return;
+
+    // Shaded translucent cone facets
+    ctx.save();
+    for (let i = 0; i < segs; i++) {
+      const p1 = projectPoint(ring[i], cam);
+      const p2 = projectPoint(ring[i + 1], cam);
+      if (!p1.visible || !p2.visible) continue;
+      ctx.beginPath();
+      ctx.moveTo(apexP.x, apexP.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.closePath();
+      ctx.fillStyle = pal.coneFill;
+      ctx.fill();
+    }
+
+    // Rim ring (dashed golden boundary)
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= segs; i++) {
+      const pr = projectPoint(ring[i], cam);
+      if (!pr.visible) continue;
+      if (!started) { ctx.moveTo(pr.x, pr.y); started = true; }
+      else ctx.lineTo(pr.x, pr.y);
+    }
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = pal.coneStroke;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // 4 subtle generator lines
+    ctx.setLineDash([3, 4]);
+    ctx.lineWidth = 1.0;
+    for (let k = 0; k < 4; k++) {
+      const rp = projectPoint(ring[k * (segs / 4)], cam);
+      if (!rp.visible) continue;
+      ctx.beginPath();
+      ctx.moveTo(apexP.x, apexP.y);
+      ctx.lineTo(rp.x, rp.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (labelText) {
+      const frac = labelOpts.ringFrac !== undefined ? labelOpts.ringFrac : 0.14;
+      const lblPt = ring[Math.floor(segs * frac) % segs];
+      drawLabel3D(lblPt, labelText, cam, pal, { color: pal.coneStroke, dy: 14, ...labelOpts });
+    }
+  }
+
+  // Draw 3D Evanescent Wave exponentially decaying into Medium 2
+  function drawEvanescentWave(origin, tangentDir, normalInto2, theta1, n1, n2, cam, pal) {
+    if (!state.layerEvanescent) return;
+    const sin1 = Math.sin(theta1);
+    const diff = n1 * n1 * sin1 * sin1 - n2 * n2;
+    if (diff <= 1e-5) return;
+
+    // Normalized visual decay height inversely proportional to sqrt(n1^2 sin^2 - n2^2)
+    const decayDepth = clamp(0.28 / Math.sqrt(diff), 0.16, 1.25);
+    const evC = pal.evanColor;
+    const layers = 5;
+    const length = 2.15;
+
+    ctx.save();
+    for (let ly = 0; ly < layers; ly++) {
+      const frac = (ly + 0.35) / layers;
+      const h = frac * decayDepth * 1.65;
+      const ampFade = Math.exp(-h / decayDepth);
+      const pts = 34;
+
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= pts; i++) {
+        const u = (i / pts);
+        const s = (u - 0.15) * length;
+        const envX = Math.exp(-Math.pow((u - 0.42) * 2.5, 2));
+        const osc = Math.sin(s * 7.8 - state.phase * 5.0) * 0.11 * ampFade * envX;
+        const p3 = vAdd(
+          origin,
+          vAdd(vScale(tangentDir, s), vScale(normalInto2, h + osc))
+        );
+        const pr = projectPoint(p3, cam);
+        if (!pr.visible) continue;
+        if (!started) { ctx.moveTo(pr.x, pr.y); started = true; }
+        else ctx.lineTo(pr.x, pr.y);
+      }
+      ctx.strokeStyle = `rgba(${evC[0]}, ${evC[1]}, ${evC[2]}, ${(0.88 * ampFade).toFixed(3)})`;
+      ctx.lineWidth = 2.0 * ampFade + 0.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const lblPt = vAdd(origin, vAdd(vScale(tangentDir, 1.0), vScale(normalInto2, decayDepth * 1.15 + 0.25)));
+    drawLabel3D(lblPt, '漸逝波 Evanescent', cam, pal, { color: pal.coneStroke });
+  }
+
+  // =========================================================================
+  // Scene 1: Planar Interface & Snell's Window
+  // =========================================================================
+  function renderPlanarScene(cam, pal) {
+    const W = 3.2, D = 2.6, H = 2.25;
+    // Lower dielectric block (y in [-H, 0])
+    const boxVerts = [
+      v3(-W, -H, -D), v3(W, -H, -D), v3(W, -H, D), v3(-W, -H, D),
+      v3(-W, 0, -D),  v3(W, 0, -D),  v3(W, 0, D),  v3(-W, 0, D)
+    ];
+    const faces = [
+      { pts: [boxVerts[4], boxVerts[5], boxVerts[6], boxVerts[7]], normal: v3(0, 1, 0), opacityScale: 1.15 },
+      { pts: [boxVerts[0], boxVerts[3], boxVerts[2], boxVerts[1]], normal: v3(0, -1, 0) },
+      { pts: [boxVerts[3], boxVerts[7], boxVerts[6], boxVerts[2]], normal: v3(0, 0, 1) },
+      { pts: [boxVerts[0], boxVerts[1], boxVerts[5], boxVerts[4]], normal: v3(0, 0, -1) },
+      { pts: [boxVerts[1], boxVerts[2], boxVerts[6], boxVerts[5]], normal: v3(1, 0, 0) },
+      { pts: [boxVerts[0], boxVerts[4], boxVerts[7], boxVerts[3]], normal: v3(-1, 0, 0) }
+    ];
+    const glass = renderGlassMesh(faces, cam, pal);
+
+    // Subtle floor reference grid under the block
+    for (let x = -3; x <= 3; x += 1) {
+      drawLine3D(v3(x, -H - 0.01, -D), v3(x, -H - 0.01, D), pal.gridLine, 1, null, cam);
+    }
+    for (let z = -2; z <= 2; z += 1) {
+      drawLine3D(v3(-W, -H - 0.01, z), v3(W, -H - 0.01, z), pal.gridLine, 1, null, cam);
+    }
+
+    // Pass 1: Back glass faces
+    glass.drawBack();
+
+    const origin = v3(0, 0, 0);
+    const theta1 = state.angleDeg * DEG;
+    const baseF = calcFresnel(theta1, state.n1, state.n2);
+
+    // Pass 2: Interior 3D elements (Normal below, Critical Cone, Incident & Reflected Rays)
+    if (state.layerLabels) {
+      drawLine3D(v3(0, -H - 0.2, 0), origin, pal.normalLine, 1.35, [5, 4], cam);
+    }
+
+    if (state.planarPointSource) {
+      // Point Source Mode: underwater source S = (0, -1.65, 0) illuminating Snell's Window on y = 0!
+      const srcY = -1.65;
+      const S = v3(0, srcY, 0);
+
+      // Draw Snell's Window circle directly on the interface y = 0!
+      if (baseF.thetaC !== null && state.layerCone) {
+        drawCone3D(S, v3(0, 1, 0), baseF.thetaC, -srcY, cam, pal, '斯涅耳窗 Snell\'s Window', {
+          ringFrac: 0.78,
+          dx: 58,
+          dy: -10
+        });
+      }
+
+      // Draw glowing point light source
+      const sP = projectPoint(S, cam);
+      if (sP.visible) {
+        const col = state.whiteLight ? { r: 255, g: 244, b: 214 } : wavelengthToRGB(state.lambdaNm);
+        const grad = ctx.createRadialGradient(sP.x, sP.y, 1, sP.x, sP.y, 16);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.35, rgbStr(col, 0.95));
+        grad.addColorStop(1, rgbStr(col, 0));
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sP.x, sP.y, 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Trace fan of rays in 3D (primary XY plane + perpendicular Z plane)
+      const rayAngles = [-68, -56, -45, -34, -22, -11, 0, 11, 22, 34, 45, 56, 68];
+      const extRays = [];
+      const col = state.whiteLight
+        ? (pal.isLight ? { r: 217, g: 119, b: 6 } : { r: 255, g: 235, b: 185 })
+        : wavelengthToRGB(state.lambdaNm);
+
+      for (const deg of rayAngles) {
+        const aRad = Math.abs(deg) * DEG;
+        const sign = deg >= 0 ? 1 : -1;
+        const rHoriz = Math.abs(srcY) * Math.tan(aRad);
+        if (rHoriz > W - 0.15) continue;
+        const hit = v3(sign * rHoriz, 0, 0);
+        const f = calcFresnel(aRad, state.n1, state.n2);
+        // Incident ray inside Medium 1
+        drawLaserBeam(S, hit, col, 0.82, state.n1, cam, pal, { thin: true, arrow: false, noWave: true });
+        // Reflected ray back down into Medium 1
+        const rLen = 1.65;
+        const reflEnd = v3(hit.x + sign * Math.sin(aRad) * rLen, -Math.cos(aRad) * rLen, 0);
+        // Clip to bottom of block
+        const tClip = reflEnd.y < -H ? (-H - hit.y) / (reflEnd.y - hit.y) : 1;
+        const reflClip = vAdd(hit, vScale(vSub(reflEnd, hit), tClip));
+        drawLaserBeam(hit, reflClip, col, f.R, state.n1, cam, pal, { thin: true, arrow: f.isTIR, arrowT: 0.6, noWave: true });
+        if (!f.isTIR) {
+          const tEnd = v3(hit.x + sign * Math.sin(f.theta2) * 1.9, Math.cos(f.theta2) * 1.9, 0);
+          extRays.push({ hit, tEnd, T: f.T, col });
+        }
+      }
+
+      // Secondary 3D azimuthal rays along Z axis to highlight 3D cone symmetry
+      for (const deg of [-55, -26, 26, 55]) {
+        const aRad = Math.abs(deg) * DEG;
+        const sign = deg >= 0 ? 1 : -1;
+        const rHoriz = Math.abs(srcY) * Math.tan(aRad);
+        if (rHoriz > D - 0.15) continue;
+        const hit = v3(0, 0, sign * rHoriz);
+        const f = calcFresnel(aRad, state.n1, state.n2);
+        drawLaserBeam(S, hit, col, 0.6, state.n1, cam, pal, { thin: true, arrow: false, noWave: true });
+        const reflEnd = v3(0, -Math.cos(aRad) * 1.35, hit.z + sign * Math.sin(aRad) * 1.35);
+        drawLaserBeam(hit, reflEnd, col, f.R * 0.85, state.n1, cam, pal, { thin: true, arrow: false, noWave: true });
+        if (!f.isTIR) {
+          const tEnd = v3(0, Math.cos(f.theta2) * 1.6, hit.z + sign * Math.sin(f.theta2) * 1.6);
+          extRays.push({ hit, tEnd, T: f.T * 0.8, col });
+        }
+      }
+
+      // Pass 3: Front glass faces
+      glass.drawFront();
+
+      // Pass 4: External refracted rays & labels
+      if (state.layerLabels) {
+        drawLine3D(origin, v3(0, 2.2, 0), pal.normalLine, 1.35, [5, 4], cam);
+      }
+      for (const er of extRays) {
+        drawLaserBeam(er.hit, er.tEnd, er.col, er.T, state.n2, cam, pal, { thin: true, arrow: true, arrowT: 0.65, noWave: true });
+      }
+      drawLabel3D(v3(-W + 0.55, -H + 0.28, D * 0.96), `介質 1  n₁ = ${state.n1.toFixed(3)}`, cam, pal, { dx: -12, dy: 14 });
+      drawLabel3D(v3(-W + 0.85, 1.75, 0), `介質 2  n₂ = ${state.n2.toFixed(3)}`, cam, pal);
+      return;
+    }
+
+    // Single Beam / White-Light Dispersion Mode
+    if (baseF.thetaC !== null) {
+      drawCone3D(origin, v3(0, -1, 0), baseF.thetaC, 1.95, cam, pal, `臨界錐 θc = ${(baseF.thetaC * RAD).toFixed(1)}°`, {
+        ringFrac: 0.72,
+        dx: 22,
+        dy: 18
+      });
+    }
+
+    const rayLen = 2.65;
+    const incStart = v3(-Math.sin(theta1) * rayLen, -Math.cos(theta1) * rayLen, 0);
+    const reflEnd = v3(Math.sin(theta1) * rayLen, -Math.cos(theta1) * rayLen, 0);
+
+    const wavelengths = state.whiteLight ? WHITE_SPECTRUM : [state.lambdaNm];
+    const extSegments = [];
+
+    if (state.whiteLight) {
+      // Single bright white incoming ray
+      drawLaserBeam(incStart, origin, { r: 245, g: 248, b: 255 }, 1.0, state.n1, cam, pal, { arrowT: 0.48 });
+      // Trace each spectral component at the interface
+      let tirCount = 0;
+      for (let i = 0; i < wavelengths.length; i++) {
+        const wl = wavelengths[i];
+        const n1w = dispersedIndex(state.n1, wl, true);
+        const n2w = dispersedIndex(state.n2, wl, true);
+        const fw = calcFresnel(theta1, n1w, n2w);
+        const col = wavelengthToRGB(wl);
+        // Slightly fan reflected display only by subtle z-offset so spectrum is visible on reflection too
+        const zOff = (i - 3) * 0.025;
+        drawLaserBeam(
+          v3(0, 0, zOff),
+          v3(reflEnd.x, reflEnd.y, zOff),
+          col,
+          fw.R * 0.85,
+          n1w,
+          cam,
+          pal,
+          { thin: true, arrow: i === 3, arrowT: 0.56, noWave: true }
+        );
+        if (!fw.isTIR) {
+          const tEnd = v3(Math.sin(fw.theta2) * rayLen, Math.cos(fw.theta2) * rayLen, zOff);
+          extSegments.push({ start: v3(0, 0, zOff), end: tEnd, col, T: fw.T * 0.9, n2w });
+        } else {
+          tirCount++;
+        }
+      }
+      // Subtle highlight at origin
+      const oP = projectPoint(origin, cam);
+      if (oP.visible) {
+        ctx.beginPath();
+        ctx.arc(oP.x, oP.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = tirCount > 0 && tirCount < wavelengths.length ? '#fbbf24' : '#ffffff';
+        ctx.fill();
+      }
+    } else {
+      const col = wavelengthToRGB(state.lambdaNm);
+      drawLaserBeam(incStart, origin, col, 1.0, state.n1, cam, pal, { arrowT: 0.48 });
+      drawLaserBeam(origin, reflEnd, col, baseF.R, state.n1, cam, pal, { arrowT: 0.54 });
+      if (!baseF.isTIR) {
+        const tEnd = v3(Math.sin(baseF.theta2) * rayLen, Math.cos(baseF.theta2) * rayLen, 0);
+        extSegments.push({ start: origin, end: tEnd, col, T: baseF.T, n2w: state.n2 });
+      }
+    }
+
+    // Internal angle arcs (incident & reflected) with staggered non-overlapping labels
+    drawAngleArc3D(
+      origin,
+      v3(0, -1, 0),
+      vNorm(incStart),
+      0.92,
+      pal.isLight ? 'rgba(37, 99, 235, 0.92)' : 'rgba(96, 165, 250, 0.95)',
+      `θ₁ ${state.angleDeg.toFixed(1)}°`,
+      cam,
+      pal,
+      { radiusOffset: 0.52, dx: -24, dy: -2 }
+    );
+    if (baseF.R > 0.03) {
+      drawAngleArc3D(
+        origin,
+        v3(0, -1, 0),
+        vNorm(reflEnd),
+        0.64,
+        pal.isLight ? 'rgba(5, 150, 105, 0.92)' : 'rgba(52, 211, 153, 0.95)',
+        state.angleDeg >= 15 ? `θr ${state.angleDeg.toFixed(1)}°` : '',
+        cam,
+        pal,
+        { radiusOffset: 0.42, dx: 26, dy: 8 }
+      );
+    }
+
+    // Pass 3: Front glass faces
+    glass.drawFront();
+
+    // Pass 4: External elements above interface
+    if (state.layerLabels) {
+      drawLine3D(origin, v3(0, 2.55, 0), pal.normalLine, 1.35, [5, 4], cam);
+      drawLabel3D(v3(0, 2.68, 0), '法線 N', cam, pal);
+    }
+
+    for (const seg of extSegments) {
+      drawLaserBeam(seg.start, seg.end, seg.col, seg.T, seg.n2w, cam, pal, {
+        thin: state.whiteLight,
+        arrow: !state.whiteLight || seg === extSegments[Math.floor(extSegments.length / 2)],
+        arrowT: 0.56,
+        noWave: state.whiteLight
+      });
+    }
+
+    if (!state.whiteLight && !baseF.isTIR) {
+      drawAngleArc3D(
+        origin,
+        v3(0, 1, 0),
+        v3(Math.sin(baseF.theta2), Math.cos(baseF.theta2), 0),
+        0.84,
+        pal.isLight ? 'rgba(217, 119, 6, 0.95)' : 'rgba(251, 191, 36, 0.95)',
+        `θ₂ ${(baseF.theta2 * RAD).toFixed(1)}°`,
+        cam,
+        pal,
+        { dx: 12, dy: -6 }
+      );
+    } else if (baseF.isTIR) {
+      drawEvanescentWave(origin, v3(1, 0, 0), v3(0, 1, 0), theta1, state.n1, state.n2, cam, pal);
+    }
+
+    drawLabel3D(v3(-W + 0.55, -H + 0.28, D * 0.96), `介質 1  n₁ = ${state.n1.toFixed(3)}`, cam, pal, { dx: -16, dy: 14 });
+    drawLabel3D(v3(-W + 0.9, 1.85, 0), `介質 2  n₂ = ${state.n2.toFixed(3)}`, cam, pal);
+  }
+
+  // =========================================================================
+  // Scene 2: 45°-45°-90° TIR Prism (Exact 3D Polygon Ray-Tracer)
+  // =========================================================================
+  function buildPrismGeometry() {
+    const Z = 1.15;
+    let poly2D;
+    if (state.prismMode === '90') {
+      // Right angle at bottom-left (-1.55, -1.55), legs along left & bottom, hypotenuse top-right
+      const S = 1.55;
+      poly2D = [
+        { x: -S, y: -S },
+        { x: S, y: -S },
+        { x: -S, y: S }
+      ];
+    } else {
+      // Porro 180° retroreflector: vertical hypotenuse on left x = -1.1, right-angle apex at (+1.1, 0)
+      const H = 2.05;
+      poly2D = [
+        { x: -0.95, y: -H },
+        { x: -0.95 + H, y: 0 },
+        { x: -0.95, y: H }
+      ];
+    }
+
+    // Build edges with outward normals in XY
+    const edges = [];
+    for (let i = 0; i < poly2D.length; i++) {
+      const p0 = poly2D[i];
+      const p1 = poly2D[(i + 1) % poly2D.length];
+      const dx = p1.x - p0.x, dy = p1.y - p0.y;
+      // CCW polygon -> outward normal is (dy, -dx) normalized
+      const l = Math.hypot(dx, dy) || 1;
+      edges.push({ p0, p1, normal: v3(dy / l, -dx / l, 0) });
+    }
+
+    // Build 3D faces for rendering
+    const faces = [];
+    // Front cap (+Z) & Back cap (-Z)
+    faces.push({
+      pts: poly2D.map(p => v3(p.x, p.y, Z)),
+      normal: v3(0, 0, 1),
+      opacityScale: 0.72
+    });
+    faces.push({
+      pts: [...poly2D].reverse().map(p => v3(p.x, p.y, -Z)),
+      normal: v3(0, 0, -1),
+      opacityScale: 0.72
+    });
+    // 3 rectangular side faces
+    for (const e of edges) {
+      faces.push({
+        pts: [
+          v3(e.p0.x, e.p0.y, -Z),
+          v3(e.p1.x, e.p1.y, -Z),
+          v3(e.p1.x, e.p1.y, Z),
+          v3(e.p0.x, e.p0.y, Z)
+        ],
+        normal: e.normal,
+        opacityScale: 1.1
+      });
+    }
+    return { poly2D, edges, faces, Z };
+  }
+
+  function intersectRayPrism2D(orig, dir, edges) {
+    let bestT = Infinity;
+    let bestEdge = null;
+    for (const e of edges) {
+      // Solve orig + t*dir = p0 + u*(p1 - p0)
+      const ex = e.p1.x - e.p0.x;
+      const ey = e.p1.y - e.p0.y;
+      const denom = dir.x * ey - dir.y * ex;
+      if (Math.abs(denom) < 1e-8) continue;
+      const rx = e.p0.x - orig.x;
+      const ry = e.p0.y - orig.y;
+      const t = (rx * ey - ry * ex) / denom;
+      const u = (rx * dir.y - ry * dir.x) / denom;
+      if (t > 1e-4 && u >= -1e-4 && u <= 1 + 1e-4 && t < bestT) {
+        bestT = t;
+        bestEdge = e;
+      }
+    }
+    if (!bestEdge) return null;
+    return {
+      t: bestT,
+      point: v3(orig.x + dir.x * bestT, orig.y + dir.y * bestT, orig.z),
+      edge: bestEdge
+    };
+  }
+
+  function tracePrismRay(nGlass, nAir, zOff = 0) {
+    const { edges } = buildPrismGeometry();
+    const tilt = state.angleDeg * DEG;
+    const dir0 = vNorm(v3(Math.cos(tilt), Math.sin(tilt), 0));
+    const start = state.prismMode === '90'
+      ? v3(-3.6, -0.15 - Math.sin(tilt) * 1.9, zOff)
+      : v3(-3.3, 0.92 - Math.sin(tilt) * 1.6, zOff);
+
+    const internalSegs = [];
+    const externalSegs = [];
+    const hitEvents = [];
+
+    // First hit from air into prism
+    const h0 = intersectRayPrism2D(start, dir0, edges);
+    if (!h0) {
+      externalSegs.push({ p0: start, p1: vAdd(start, vScale(dir0, 7.2)), I: 1, n: nAir });
+      return { internalSegs, externalSegs, hitEvents, primaryHit: null };
+    }
+    externalSegs.push({ p0: start, p1: h0.point, I: 1.0, n: nAir, isIncident: true });
+
+    const r0 = refractVec(dir0, h0.edge.normal, nAir, nGlass);
+    if (r0.fres.R > 0.03) {
+      externalSegs.push({
+        p0: h0.point,
+        p1: vAdd(h0.point, vScale(r0.rDir, 1.8)),
+        I: r0.fres.R,
+        n: nAir
+      });
+    }
+    if (!r0.tDir) return { internalSegs, externalSegs, hitEvents, primaryHit: null };
+
+    // Trace inside prism (up to 6 bounces)
+    let curP = h0.point;
+    let curD = r0.tDir;
+    let curI = r0.fres.T;
+    let primaryHit = null;
+
+    for (let bounce = 0; bounce < 6; bounce++) {
+      if (curI < 0.02) break;
+      const h = intersectRayPrism2D(vAdd(curP, vScale(curD, 1e-3)), curD, edges);
+      if (!h) break;
+      internalSegs.push({ p0: curP, p1: h.point, I: curI, n: nGlass });
+
+      // Normal pointing INWARD opposes curD since we're inside
+      const inwardN = vScale(h.edge.normal, -1);
+      const res = refractVec(curD, inwardN, nGlass, nAir);
+      const ev = {
+        point: h.point,
+        normalOut: h.edge.normal,
+        normalIn: inwardN,
+        inDir: curD,
+        rDir: res.rDir,
+        tDir: res.tDir,
+        theta1: res.theta1,
+        fres: res.fres,
+        I: curI
+      };
+      hitEvents.push(ev);
+      if (!primaryHit) primaryHit = ev;
+
+      if (res.tDir && res.fres.T > 0.015) {
+        externalSegs.push({
+          p0: h.point,
+          p1: vAdd(h.point, vScale(res.tDir, 2.7)),
+          I: curI * res.fres.T,
+          n: nAir
+        });
+      }
+
+      // Continue reflected ray inside prism
+      curP = h.point;
+      curD = res.rDir;
+      curI = curI * res.fres.R;
+    }
+
+    return { internalSegs, externalSegs, hitEvents, primaryHit };
+  }
+
+  function renderPrismScene(cam, pal) {
+    const { faces } = buildPrismGeometry();
+    const glass = renderGlassMesh(faces, cam, pal);
+
+    // Subtle bench reference below prism
+    const floorY = state.prismMode === '90' ? -1.56 : -2.06;
+    for (let x = -3; x <= 3; x += 1) {
+      drawLine3D(v3(x, floorY, -1.8), v3(x, floorY, 1.8), pal.gridLine, 1, null, cam);
+    }
+    for (let z = -1.5; z <= 1.5; z += 0.75) {
+      drawLine3D(v3(-3, floorY, z), v3(3, floorY, z), pal.gridLine, 1, null, cam);
+    }
+
+    glass.drawBack();
+
+    const wavelengths = state.whiteLight ? WHITE_SPECTRUM : [state.lambdaNm];
+    const allExt = [];
+    let mainHit = null;
+
+    for (let i = 0; i < wavelengths.length; i++) {
+      const wl = wavelengths[i];
+      const n1w = dispersedIndex(state.n1, wl, state.whiteLight);
+      const n2w = dispersedIndex(state.n2, wl, state.whiteLight);
+      const col = wavelengthToRGB(wl);
+      const zOff = state.whiteLight ? (i - 3) * 0.04 : 0;
+      const trace = tracePrismRay(n1w, n2w, zOff);
+      if (i === Math.floor(wavelengths.length / 2)) mainHit = trace.primaryHit;
+
+      for (const seg of trace.internalSegs) {
+        drawLaserBeam(seg.p0, seg.p1, col, seg.I, n1w, cam, pal, {
+          thin: state.whiteLight,
+          arrow: !state.whiteLight || i === 3,
+          noWave: state.whiteLight
+        });
+      }
+      for (const seg of trace.externalSegs) {
+        allExt.push({ ...seg, col: (state.whiteLight && seg.isIncident) ? { r: 245, g: 248, b: 255 } : col, idx: i });
+      }
+    }
+
+    // Draw critical cone & normal at primary internal reflection point
+    if (mainHit) {
+      if (mainHit.fres.thetaC !== null) {
+        drawCone3D(mainHit.point, mainHit.normalIn, mainHit.fres.thetaC, 1.25, cam, pal);
+      }
+      if (state.layerLabels) {
+        drawLine3D(
+          vAdd(mainHit.point, vScale(mainHit.normalIn, 1.25)),
+          vAdd(mainHit.point, vScale(mainHit.normalOut, 1.25)),
+          pal.normalLine, 1.3, [4, 4], cam
+        );
+        drawAngleArc3D(
+          mainHit.point,
+          mainHit.normalIn,
+          vScale(mainHit.inDir, -1),
+          0.62,
+          pal.isLight ? 'rgba(37, 99, 235, 0.92)' : 'rgba(96, 165, 250, 0.95)',
+          `θ ${(mainHit.theta1 * RAD).toFixed(1)}°`,
+          cam,
+          pal
+        );
+      }
+    }
+
+    glass.drawFront();
+
+    // Draw external rays
+    for (const seg of allExt) {
+      if (state.whiteLight && seg.isIncident && seg.idx !== 3) continue;
+      drawLaserBeam(seg.p0, seg.p1, seg.col, seg.I, seg.n, cam, pal, {
+        thin: state.whiteLight && !seg.isIncident,
+        arrow: !state.whiteLight || seg.idx === 3,
+        noWave: state.whiteLight
+      });
+    }
+
+    // Evanescent wave at primary TIR face
+    if (mainHit && mainHit.fres.isTIR) {
+      const tang = vNorm(vSub(mainHit.inDir, vScale(mainHit.normalOut, vDot(mainHit.inDir, mainHit.normalOut))));
+      drawEvanescentWave(mainHit.point, tang, mainHit.normalOut, mainHit.theta1, state.n1, state.n2, cam, pal);
+    }
+
+    const modeTitle = state.prismMode === '90' ? '90° 直角轉向稜鏡' : '180° 保羅逆向稜鏡';
+    drawLabel3D(v3(0, state.prismMode === '90' ? 1.85 : 2.2, 0), `${modeTitle}  n₁=${state.n1.toFixed(2)}`, cam, pal);
+  }
+
+  // =========================================================================
+  // Scene 3: 3D Optical Fiber (Meridional & Helical 3D Skew Rays)
+  // =========================================================================
+  function buildCylinderMesh(x0, x1, radius, segs = 28) {
+    const faces = [];
+    const cap0 = [], cap1 = [];
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      const am = 0.5 * (a0 + a1);
+      const y0 = Math.sin(a0) * radius, z0 = Math.cos(a0) * radius;
+      const y1 = Math.sin(a1) * radius, z1 = Math.cos(a1) * radius;
+      faces.push({
+        pts: [v3(x0, y0, z0), v3(x1, y0, z0), v3(x1, y1, z1), v3(x0, y1, z1)],
+        normal: v3(0, Math.sin(am), Math.cos(am)),
+        noEdge: i % 7 !== 0,
+        opacityScale: 0.78
+      });
+      cap0.push(v3(x0, y0, z0));
+      cap1.unshift(v3(x1, y0, z0));
+    }
+    faces.push({ pts: cap0, normal: v3(-1, 0, 0), opacityScale: 0.45 });
+    faces.push({ pts: cap1, normal: v3(1, 0, 0), opacityScale: 0.45 });
+    return faces;
+  }
+
+  function traceFiberRay(nCore, nClad, launchDeg, skewFrac) {
+    const xStart = -3.3, xEnd = 3.3, rCore = 0.72, rClad = 1.18;
+    const nAir = 1.000;
+    const theta0 = launchDeg * DEG;
+
+    // Entry point on left fiber face (x = xStart)
+    const z0 = skewFrac * rCore * 0.85;
+    const entry = v3(xStart, 0, z0);
+
+    // Incoming direction in XY tilted by theta0
+    const dIn = vNorm(v3(Math.cos(theta0), Math.sin(theta0), 0));
+    const src = vSub(entry, vScale(dIn, 2.05));
+
+    const preSeg = { p0: src, p1: entry, I: 1.0, n: nAir };
+    // Refract at front face (normal (-1, 0, 0))
+    const frontRes = refractVec(dIn, v3(-1, 0, 0), nAir, nCore);
+    const coreSegs = [];
+    const leakedSegs = [];
+    let exitSeg = null;
+    let firstWallHit = null;
+
+    if (!frontRes.tDir) return { preSeg, coreSegs, leakedSegs, exitSeg, firstWallHit };
+
+    let curP = entry;
+    let curD = frontRes.tDir;
+    let curI = frontRes.fres.T;
+
+    for (let bounce = 0; bounce < 16; bounce++) {
+      if (curI < 0.02) break;
+      const tEndFace = curD.x > 1e-6 ? (xEnd - curP.x) / curD.x : Infinity;
+
+      // Solve (y + t*dy)^2 + (z + t*dz)^2 = rCore^2
+      const a = curD.y * curD.y + curD.z * curD.z;
+      const b = 2 * (curP.y * curD.y + curP.z * curD.z);
+      const c = curP.y * curP.y + curP.z * curP.z - rCore * rCore;
+      let tWall = Infinity;
+      if (a > 1e-9) {
+        const disc = b * b - 4 * a * c;
+        if (disc >= 0) {
+          const sq = Math.sqrt(disc);
+          const t1 = (-b - sq) / (2 * a);
+          const t2 = (-b + sq) / (2 * a);
+          if (t1 > 1e-4) tWall = t1;
+          else if (t2 > 1e-4) tWall = t2;
+        }
+      }
+
+      if (tEndFace <= tWall) {
+        const exitPt = vAdd(curP, vScale(curD, tEndFace));
+        coreSegs.push({ p0: curP, p1: exitPt, I: curI, n: nCore });
+        // Refract out of far end face (normal (+1, 0, 0))
+        const endRes = refractVec(curD, v3(-1, 0, 0), nCore, nAir);
+        if (endRes.tDir) {
+          exitSeg = {
+            p0: exitPt,
+            p1: vAdd(exitPt, vScale(endRes.tDir, 2.0)),
+            I: curI * endRes.fres.T,
+            n: nAir
+          };
+        }
+        break;
+      }
+
+      if (!isFinite(tWall)) break;
+      const hit = vAdd(curP, vScale(curD, tWall));
+      coreSegs.push({ p0: curP, p1: hit, I: curI, n: nCore });
+
+      // Inward radial normal at cylinder wall
+      const radLen = Math.hypot(hit.y, hit.z) || 1;
+      const normalIn = v3(0, -hit.y / radLen, -hit.z / radLen);
+      const wallRes = refractVec(curD, normalIn, nCore, nClad);
+
+      if (!firstWallHit) {
+        firstWallHit = {
+          point: hit,
+          normalIn,
+          thetaWall: wallRes.theta1,
+          fres: wallRes.fres
+        };
+      }
+
+      // If light leaks into cladding!
+      if (wallRes.tDir && wallRes.fres.T > 0.015) {
+        leakedSegs.push({
+          p0: hit,
+          p1: vAdd(hit, vScale(wallRes.tDir, 1.45)),
+          I: curI * wallRes.fres.T,
+          n: nClad
+        });
+      }
+
+      curP = hit;
+      curD = wallRes.rDir;
+      curI = curI * wallRes.fres.R;
+    }
+
+    return { preSeg, coreSegs, leakedSegs, exitSeg, firstWallHit, entry, xStart, xEnd, rCore, rClad };
+  }
+
+  function renderFiberScene(cam, pal) {
+    const xStart = -3.3, xEnd = 3.3, rCore = 0.72, rClad = 1.18;
+    const cladMesh = renderGlassMesh(buildCylinderMesh(xStart, xEnd, rClad, 28), cam, pal, true);
+    const coreMesh = renderGlassMesh(buildCylinderMesh(xStart, xEnd, rCore, 28), cam, pal, false);
+
+    // Draw central fiber axis dashed line
+    drawLine3D(v3(xStart - 1.5, 0, 0), v3(xEnd + 1.5, 0, 0), pal.normalLine, 1.1, [5, 5], cam);
+
+    // Back halves: cladding outer back -> core back
+    cladMesh.drawBack();
+    coreMesh.drawBack();
+
+    // Trace rays
+    const wavelengths = state.whiteLight ? WHITE_SPECTRUM : [state.lambdaNm];
+    const allPre = [], allExit = [], allLeak = [];
+    let mainTrace = null;
+
+    for (let i = 0; i < wavelengths.length; i++) {
+      const wl = wavelengths[i];
+      const n1w = dispersedIndex(state.n1, wl, state.whiteLight);
+      const n2w = dispersedIndex(state.n2, wl, state.whiteLight);
+      const col = wavelengthToRGB(wl);
+      const tr = traceFiberRay(n1w, n2w, state.angleDeg, state.fiberSkew);
+      if (i === Math.floor(wavelengths.length / 2)) mainTrace = tr;
+
+      for (const seg of tr.coreSegs) {
+        drawLaserBeam(seg.p0, seg.p1, col, seg.I, n1w, cam, pal, {
+          thin: state.whiteLight,
+          arrow: !state.whiteLight && seg === tr.coreSegs[0],
+          noWave: state.whiteLight
+        });
+      }
+      allPre.push({ ...tr.preSeg, col: state.whiteLight ? { r: 245, g: 248, b: 255 } : col, idx: i });
+      if (tr.exitSeg) allExit.push({ ...tr.exitSeg, col, idx: i });
+      for (const lk of tr.leakedSegs) allLeak.push({ ...lk, col, idx: i });
+    }
+
+    // Core front -> leaked rays inside cladding -> cladding front
+    coreMesh.drawFront();
+    for (const lk of allLeak) {
+      drawLaserBeam(lk.p0, lk.p1, lk.col, lk.I, state.n2, cam, pal, {
+        thin: true,
+        arrow: !state.whiteLight,
+        arrowT: 0.65,
+        noWave: true
+      });
+    }
+    cladMesh.drawFront();
+
+    // Draw Acceptance Cone at fiber entrance (x = xStart, opening toward -X)
+    const naSq = state.n1 * state.n1 - state.n2 * state.n2;
+    if (naSq > 1e-5) {
+      const NA = Math.sqrt(naSq);
+      const accAngle = NA >= 1 ? Math.PI * 0.49 : Math.asin(NA);
+      drawCone3D(
+        v3(xStart, 0, 0),
+        v3(-1, 0, 0),
+        accAngle,
+        1.75,
+        cam,
+        pal,
+        `接收錐 θmax=${(accAngle * RAD).toFixed(1)}°`
+      );
+    }
+
+    // Draw incoming & outgoing rays outside the fiber
+    for (const p of allPre) {
+      if (state.whiteLight && p.idx !== 3) continue;
+      drawLaserBeam(p.p0, p.p1, p.col, p.I, 1.0, cam, pal, { arrowT: 0.5, noWave: state.whiteLight });
+    }
+    for (const ex of allExit) {
+      drawLaserBeam(ex.p0, ex.p1, ex.col, ex.I, 1.0, cam, pal, {
+        thin: state.whiteLight,
+        arrow: !state.whiteLight || ex.idx === 3,
+        arrowT: 0.58,
+        noWave: state.whiteLight
+      });
+    }
+
+    // First wall normal & bounce annotation
+    if (mainTrace && mainTrace.firstWallHit && state.layerLabels) {
+      const fh = mainTrace.firstWallHit;
+      drawLine3D(
+        vAdd(fh.point, vScale(fh.normalIn, 0.72)),
+        vAdd(fh.point, vScale(fh.normalIn, -0.45)),
+        pal.normalLine, 1.15, [3, 3], cam
+      );
+      drawLabel3D(
+        vAdd(fh.point, vScale(fh.normalIn, -0.78)),
+        `壁面入射 ${(fh.thetaWall * RAD).toFixed(1)}°`,
+        cam,
+        pal
+      );
+    }
+
+    drawLabel3D(v3(0, rCore + 0.12, 0), `纖芯 n₁=${state.n1.toFixed(3)}`, cam, pal, { dy: -10 });
+    drawLabel3D(v3(1.6, -rClad - 0.35, 0), `包層 n₂=${state.n2.toFixed(3)}`, cam, pal);
+  }
+
+  // =========================================================================
+  // Scene 4: 3D Semicircular Optical Block + 3D Protractor Dial
+  // =========================================================================
+  function renderSemicircleScene(cam, pal) {
+    const R = 2.15;
+    const H = 0.95; // block height along Z (wait: let's keep Y as optical normal so camera feels unified!)
+    // Actually: let optical plane be XZ or XY!
+    // Wait: keeping Y as the normal (vertical up) and flat face at y = 0, semicircle curving downward in y <= 0,
+    // extruded in Z in [-0.75, +0.75] makes it look like an upright optical lab bench, OR horizontal on XZ tabletop!
+    // Horizontal XZ tabletop with 3D circular protractor engraved on y = -0.02 looks INCREDIBLE in 3D!
+    // Let's do horizontal XZ tabletop:
+    //   y in [0, H] is the glass semicircle thickness (H = 0.85),
+    //   flat diametral face along X axis (z = 0, x in [-R, +R]),
+    //   curved half-cylinder in z >= 0 (towards viewer-front/right) or z <= 0!
+    //   Let's put curved glass half-cylinder in z <= 0 (so incident ray enters from z < 0 toward origin O=(0, yMid, 0),
+    //   and refracted ray emerges into z > 0!). Normal is along Z axis!
+    const yBot = -0.35, yTop = 0.55, yMid = (yBot + yTop) * 0.5;
+    const segs = 36;
+    const arcPtsBot = [], arcPtsTop = [];
+    for (let i = 0; i <= segs; i++) {
+      // Angle from PI (x=-R, z=0) around back (z=-R) to 0 (x=+R, z=0) -> phi in [PI, 2*PI]
+      const phi = Math.PI + (i / segs) * Math.PI;
+      const x = Math.cos(phi) * R;
+      const z = Math.sin(phi) * R; // z <= 0
+      arcPtsBot.push(v3(x, yBot, z));
+      arcPtsTop.push(v3(x, yTop, z));
+    }
+
+    // Draw 3D Circular Protractor Dial on optical table (y = yBot - 0.02)
+    const dialR = R + 1.12;
+    const dialY = yBot - 0.02;
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const pr = projectPoint(v3(Math.cos(a) * dialR, dialY, Math.sin(a) * dialR), cam);
+      if (!pr.visible) continue;
+      if (i === 0) ctx.moveTo(pr.x, pr.y);
+      else ctx.lineTo(pr.x, pr.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = pal.isLight ? 'rgba(255,255,255,0.45)' : 'rgba(15,23,42,0.48)';
+    ctx.fill();
+    ctx.strokeStyle = pal.protractorStroke;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Degree tick marks every 5°, major every 15°, labeled every 30°
+    for (let deg = 0; deg < 360; deg += 5) {
+      const a = deg * DEG;
+      const isMajor = deg % 15 === 0;
+      const rIn = isMajor ? dialR - 0.22 : dialR - 0.11;
+      drawLine3D(
+        v3(Math.sin(a) * rIn, dialY, Math.cos(a) * rIn),
+        v3(Math.sin(a) * dialR, dialY, Math.cos(a) * dialR),
+        pal.protractorStroke,
+        isMajor ? 1.3 : 0.75,
+        null,
+        cam
+      );
+      if (deg % 30 === 0 && state.layerLabels) {
+        // Protractor angle measured from normal (Z axis): 0..90..0
+        const displayDeg = deg <= 90 ? deg : (deg <= 180 ? 180 - deg : (deg <= 270 ? deg - 180 : 360 - deg));
+        const lp = projectPoint(v3(Math.sin(a) * (dialR - 0.42), dialY, Math.cos(a) * (dialR - 0.42)), cam);
+        if (lp.visible) {
+          ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = pal.protractorText;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${displayDeg}°`, lp.x, lp.y);
+        }
+      }
+    }
+    // Crosshairs on protractor (interface X axis & normal Z axis)
+    drawLine3D(v3(-dialR, dialY, 0), v3(dialR, dialY, 0), pal.protractorStroke, 1.2, null, cam);
+    drawLine3D(v3(0, dialY, -dialR), v3(0, dialY, dialR), pal.normalLine, 1.3, [5, 4], cam);
+    ctx.restore();
+
+    // Build semicircular glass block 3D faces
+    const faces = [];
+    // Top & bottom semicircular caps
+    faces.push({ pts: [...arcPtsTop], normal: v3(0, 1, 0), opacityScale: 0.78 });
+    faces.push({ pts: [...arcPtsBot].reverse(), normal: v3(0, -1, 0), opacityScale: 0.78 });
+    // Flat diametral face along z = 0 (normal +Z)
+    faces.push({
+      pts: [v3(-R, yBot, 0), v3(R, yBot, 0), v3(R, yTop, 0), v3(-R, yTop, 0)],
+      normal: v3(0, 0, 1),
+      opacityScale: 1.15
+    });
+    // Curved cylindrical outer wall
+    for (let i = 0; i < segs; i++) {
+      const phiMid = Math.PI + ((i + 0.5) / segs) * Math.PI;
+      faces.push({
+        pts: [arcPtsBot[i], arcPtsBot[i + 1], arcPtsTop[i + 1], arcPtsTop[i]],
+        normal: v3(Math.cos(phiMid), 0, Math.sin(phiMid)),
+        noEdge: i % 6 !== 0,
+        opacityScale: 0.9
+      });
+    }
+    const glass = renderGlassMesh(faces, cam, pal);
+
+    glass.drawBack();
+
+    const O = v3(0, yMid, 0);
+    const theta1 = state.angleDeg * DEG;
+    const baseF = calcFresnel(theta1, state.n1, state.n2);
+
+    // Critical angle guide sector directly on the horizontal glass/protractor plane
+    if (baseF.thetaC !== null && state.layerCone) {
+      const sc = Math.sin(baseF.thetaC), cc = Math.cos(baseF.thetaC);
+      // Shaded translucent critical wedge inside the glass block (-thetaC to +thetaC around -Z)
+      const wSteps = 24;
+      const oP = projectPoint(O, cam);
+      if (oP.visible) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(oP.x, oP.y);
+        for (let i = 0; i <= wSteps; i++) {
+          const a = -baseF.thetaC + (i / wSteps) * (2 * baseF.thetaC);
+          const pr = projectPoint(v3(Math.sin(a) * R, yMid, -Math.cos(a) * R), cam);
+          if (pr.visible) ctx.lineTo(pr.x, pr.y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = pal.coneFill;
+        ctx.fill();
+        ctx.restore();
+      }
+      // Golden dashed critical rays extending cleanly out to protractor ticks
+      drawLine3D(O, v3(-sc * dialR, yMid, -cc * dialR), pal.coneStroke, 1.7, [5, 4], cam);
+      drawLine3D(O, v3(sc * dialR, yMid, -cc * dialR), pal.coneStroke, 1.7, [5, 4], cam);
+      // Place θc label cleanly on the back-right critical ray (clear of both laser barrel on -X and refracted ray on +Z)
+      drawLabel3D(
+        v3(sc * (R + 0.68), yMid + 0.08, -cc * (R + 0.68)),
+        `臨界角 θc = ${(baseF.thetaC * RAD).toFixed(1)}°`,
+        cam,
+        pal,
+        { color: pal.coneStroke, dx: 26, dy: -10 }
+      );
+    }
+
+    // Radial entry point on curved surface & laser emitter outside curved surface
+    const incDirUnit = v3(Math.sin(theta1), 0, Math.cos(theta1)); // goes from (-sin, 0, -cos) -> O
+    const entryOnCurve = v3(-Math.sin(theta1) * R, yMid, -Math.cos(theta1) * R);
+    const laserPos = v3(-Math.sin(theta1) * (dialR + 0.35), yMid, -Math.cos(theta1) * (dialR + 0.35));
+    const reflOnCurve = v3(Math.sin(theta1) * R, yMid, -Math.cos(theta1) * R);
+    const reflOut = v3(Math.sin(theta1) * (dialR + 0.2), yMid, -Math.cos(theta1) * (dialR + 0.2));
+
+    const wavelengths = state.whiteLight ? WHITE_SPECTRUM : [state.lambdaNm];
+    const extRefracts = [];
+    const extReflects = [];
+
+    // Internal rays (entryOnCurve -> O, and O -> reflOnCurve)
+    for (let i = 0; i < wavelengths.length; i++) {
+      const wl = wavelengths[i];
+      const n1w = dispersedIndex(state.n1, wl, state.whiteLight);
+      const n2w = dispersedIndex(state.n2, wl, state.whiteLight);
+      const fw = calcFresnel(theta1, n1w, n2w);
+      const col = wavelengthToRGB(wl);
+      const yOff = state.whiteLight ? (i - 3) * 0.022 : 0;
+
+      if (!state.whiteLight || i === 3) {
+        drawLaserBeam(
+          v3(entryOnCurve.x, yMid, entryOnCurve.z),
+          O,
+          state.whiteLight ? { r: 245, g: 248, b: 255 } : col,
+          1.0, n1w, cam, pal, { arrowT: 0.52, noWave: state.whiteLight }
+        );
+      }
+      drawLaserBeam(
+        v3(0, yMid + yOff, 0),
+        v3(reflOnCurve.x, yMid + yOff, reflOnCurve.z),
+        col, fw.R, n1w, cam, pal, {
+          thin: state.whiteLight,
+          arrow: !state.whiteLight || i === 3,
+          arrowT: 0.56,
+          noWave: state.whiteLight
+        }
+      );
+      extReflects.push({
+        start: v3(reflOnCurve.x, yMid + yOff, reflOnCurve.z),
+        end: v3(reflOut.x, yMid + yOff, reflOut.z),
+        col, R: fw.R, n2w, idx: i
+      });
+      if (!fw.isTIR) {
+        extRefracts.push({
+          start: v3(0, yMid + yOff, 0),
+          end: v3(Math.sin(fw.theta2) * (dialR + 0.25), yMid + yOff, Math.cos(fw.theta2) * (dialR + 0.25)),
+          col, T: fw.T, n2w, idx: i
+        });
+      }
+    }
+
+    // Internal angle arc
+    drawAngleArc3D(
+      O,
+      v3(0, 0, -1),
+      v3(-Math.sin(theta1), 0, -Math.cos(theta1)),
+      0.85,
+      pal.isLight ? 'rgba(37, 99, 235, 0.92)' : 'rgba(96, 165, 250, 0.95)',
+      `θ₁ ${state.angleDeg.toFixed(1)}°`,
+      cam,
+      pal,
+      { dy: 4 }
+    );
+
+    glass.drawFront();
+
+    // External ray segments: laser emitter -> curved entry, curved exit -> outside, flat face -> refracted outside
+    const mainCol = state.whiteLight ? { r: 245, g: 248, b: 255 } : wavelengthToRGB(state.lambdaNm);
+    drawLaserBeam(laserPos, entryOnCurve, mainCol, 1.0, state.n2, cam, pal, { arrow: false, noWave: state.whiteLight });
+    for (const rf of extReflects) {
+      drawLaserBeam(rf.start, rf.end, rf.col, rf.R, rf.n2w, cam, pal, {
+        thin: state.whiteLight,
+        arrow: (!state.whiteLight || rf.idx === 1) && rf.R > 0.15,
+        arrowT: 0.55,
+        noWave: state.whiteLight
+      });
+    }
+
+    for (const er of extRefracts) {
+      drawLaserBeam(er.start, er.end, er.col, er.T, er.n2w, cam, pal, {
+        thin: state.whiteLight,
+        arrow: !state.whiteLight || er.idx === 3,
+        arrowT: 0.55,
+        noWave: state.whiteLight
+      });
+    }
+
+    if (!state.whiteLight && !baseF.isTIR) {
+      drawAngleArc3D(
+        O,
+        v3(0, 0, 1),
+        v3(Math.sin(baseF.theta2), 0, Math.cos(baseF.theta2)),
+        0.92,
+        pal.isLight ? 'rgba(217, 119, 6, 0.95)' : 'rgba(251, 191, 36, 0.95)',
+        `θ₂ ${(baseF.theta2 * RAD).toFixed(1)}°`,
+        cam,
+        pal
+      );
+    } else if (baseF.isTIR) {
+      drawEvanescentWave(O, v3(1, 0, 0), v3(0, 0, 1), theta1, state.n1, state.n2, cam, pal);
+    }
+
+    // Draw 3D Laser Pointer Cylinder at laserPos pointing at O
+    const lp = projectPoint(laserPos, cam);
+    const lpBack = projectPoint(vSub(laserPos, vScale(incDirUnit, 0.65)), cam);
+    if (lp.visible && lpBack.visible) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lpBack.x, lpBack.y);
+      ctx.lineTo(lp.x, lp.y);
+      ctx.strokeStyle = pal.isLight ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(lp.x, lp.y, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = rgbStr(mainCol, 1);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawLabel3D(v3(0, yTop + 0.35, -R * 0.55), `半圓柱玻璃磚 n₁=${state.n1.toFixed(3)}`, cam, pal);
+    drawLabel3D(v3(0, yBot, dialR + 0.35), '法線 N', cam, pal);
+  }
+
+  // =========================================================================
+  // Live Fresnel Reflectance Graph R(θ)
+  // =========================================================================
+  function getEffectiveIncidenceForTelemetry() {
+    if (state.scene === 'planar' || state.scene === 'semicircle') {
+      return {
+        thetaRad: state.angleDeg * DEG,
+        n1: state.n1,
+        n2: state.n2,
+        label: 'θ₁'
+      };
+    }
+    if (state.scene === 'prism') {
+      const tr = tracePrismRay(state.n1, state.n2, 0);
+      if (tr.primaryHit) {
+        return {
+          thetaRad: tr.primaryHit.theta1,
+          n1: state.n1,
+          n2: state.n2,
+          label: '稜鏡內角 θ'
+        };
+      }
+      return { thetaRad: 45 * DEG, n1: state.n1, n2: state.n2, label: '稜鏡內角 θ' };
+    }
+    // Fiber: wall incidence angle
+    const tr = traceFiberRay(state.n1, state.n2, state.angleDeg, state.fiberSkew);
+    if (tr.firstWallHit) {
+      return {
+        thetaRad: tr.firstWallHit.thetaWall,
+        n1: state.n1,
+        n2: state.n2,
+        label: '壁面角 θw'
+      };
+    }
+    const theta0 = state.angleDeg * DEG;
+    const sinA = clamp(Math.sin(theta0) / state.n1, 0, 1);
+    return {
+      thetaRad: Math.PI / 2 - Math.asin(sinA),
+      n1: state.n1,
+      n2: state.n2,
+      label: '壁面角 θw'
+    };
+  }
+
+  function renderFresnelChart(pal) {
+    const rect = fresnelCanvas.parentElement.getBoundingClientRect();
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(120, Math.floor(rect.height));
+    if (fresnelCanvas.width !== Math.round(w * dpr) || fresnelCanvas.height !== Math.round(h * dpr)) {
+      fresnelCanvas.width = Math.round(w * dpr);
+      fresnelCanvas.height = Math.round(h * dpr);
+    }
+    fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fCtx.clearRect(0, 0, w, h);
+
+    const padL = 34, padR = 12, padT = 10, padB = 22;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const xOf = (deg) => padL + (deg / 90) * pw;
+    const yOf = (val) => padT + (1 - val) * ph;
+
+    // Grid lines
+    fCtx.strokeStyle = pal.border;
+    fCtx.lineWidth = 1;
+    for (const v of [0, 0.5, 1]) {
+      const y = yOf(v);
+      fCtx.beginPath();
+      fCtx.moveTo(padL, y);
+      fCtx.lineTo(padL + pw, y);
+      fCtx.stroke();
+    }
+    for (const d of [0, 30, 60, 90]) {
+      const x = xOf(d);
+      fCtx.beginPath();
+      fCtx.moveTo(x, padT);
+      fCtx.lineTo(x, padT + ph);
+      fCtx.stroke();
+    }
+
+    const eff = getEffectiveIncidenceForTelemetry();
+    const n1 = eff.n1, n2 = eff.n2;
+    const hasCrit = n1 > n2 + 1e-6;
+    const critDeg = hasCrit ? Math.asin(clamp(n2 / n1, 0, 1)) * RAD : null;
+
+    // Shaded TIR zone
+    if (critDeg !== null) {
+      const cx = xOf(critDeg);
+      fCtx.fillStyle = pal.isLight ? 'rgba(217, 119, 6, 0.09)' : 'rgba(251, 191, 36, 0.10)';
+      fCtx.fillRect(cx, padT, padL + pw - cx, ph);
+
+      fCtx.save();
+      fCtx.setLineDash([4, 3]);
+      fCtx.strokeStyle = pal.coneStroke;
+      fCtx.lineWidth = 1.25;
+      fCtx.beginPath();
+      fCtx.moveTo(cx, padT);
+      fCtx.lineTo(cx, padT + ph);
+      fCtx.stroke();
+      fCtx.restore();
+    }
+
+    // Curves: Rs, Rp, R
+    const drawCurve = (key, color, width, dash = null) => {
+      fCtx.save();
+      if (dash) fCtx.setLineDash(dash);
+      fCtx.beginPath();
+      for (let deg = 0; deg <= 90; deg += 1) {
+        const f = calcFresnel(deg * DEG, n1, n2);
+        const x = xOf(deg), y = yOf(f[key]);
+        if (deg === 0) fCtx.moveTo(x, y);
+        else fCtx.lineTo(x, y);
+      }
+      fCtx.strokeStyle = color;
+      fCtx.lineWidth = width;
+      fCtx.stroke();
+      fCtx.restore();
+    };
+
+    drawCurve('Rs', pal.chart2, 1.35, [3, 2]);
+    drawCurve('Rp', pal.chart3, 1.35, [3, 2]);
+    drawCurve('R', pal.chart1, 2.2);
+
+    // Current angle operating marker
+    const curDeg = clamp(eff.thetaRad * RAD, 0, 90);
+    const curF = calcFresnel(eff.thetaRad, n1, n2);
+    const mx = xOf(curDeg), my = yOf(curF.R);
+
+    fCtx.strokeStyle = pal.muted;
+    fCtx.lineWidth = 1;
+    fCtx.beginPath();
+    fCtx.moveTo(mx, padT + ph);
+    fCtx.lineTo(mx, my);
+    fCtx.stroke();
+
+    fCtx.beginPath();
+    fCtx.arc(mx, my, 4.5, 0, Math.PI * 2);
+    fCtx.fillStyle = curF.isTIR ? pal.coneStroke : pal.chart1;
+    fCtx.fill();
+    fCtx.strokeStyle = pal.isLight ? '#ffffff' : '#0f172a';
+    fCtx.lineWidth = 1.5;
+    fCtx.stroke();
+
+    // Axis ticks
+    fCtx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    fCtx.fillStyle = pal.muted;
+    fCtx.textAlign = 'right';
+    fCtx.textBaseline = 'middle';
+    fCtx.fillText('100%', padL - 4, yOf(1) + 2);
+    fCtx.fillText('50%', padL - 4, yOf(0.5));
+    fCtx.fillText('0%', padL - 4, yOf(0));
+
+    fCtx.textAlign = 'center';
+    fCtx.textBaseline = 'top';
+    for (const d of [0, 30, 60, 90]) {
+      fCtx.fillText(`${d}°`, xOf(d), padT + ph + 5);
+    }
+  }
+
+  // =========================================================================
+  // UI Telemetry Synchronization
+  // =========================================================================
+  function updateTelemetry() {
+    const eff = getEffectiveIncidenceForTelemetry();
+    const f = calcFresnel(eff.thetaRad, eff.n1, eff.n2);
+    const deg = eff.thetaRad * RAD;
+    const critDeg = f.thetaC !== null ? f.thetaC * RAD : null;
+    const brewsterDeg = Math.atan(eff.n2 / eff.n1) * RAD;
+
+    document.getElementById('hudAngleLabel').textContent = eff.label;
+    document.getElementById('hudTheta1').textContent = `${deg.toFixed(1)}°`;
+    document.getElementById('hudThetaC').textContent = critDeg !== null ? `${critDeg.toFixed(1)}°` : '無';
+    document.getElementById('hudR').textContent = `${(f.R * 100).toFixed(1)}%`;
+    document.getElementById('hudT').textContent = `${(f.T * 100).toFixed(1)}%`;
+    document.getElementById('brewsterReadout').textContent = `布魯斯特角 θB = ${brewsterDeg.toFixed(1)}°`;
+
+    const badge = document.getElementById('statusBadge');
+    const hint = document.getElementById('hudHint');
+
+    if (critDeg === null) {
+      badge.textContent = '無法全反射 (n₁ ≤ n₂)';
+      badge.style.color = 'var(--muted-foreground)';
+      hint.textContent = '光從光疏介質射向光密介質（n₁ ≤ n₂），不存在臨界角';
+    } else if (f.isTIR) {
+      badge.textContent = '全反射 TIR · 100%';
+      badge.style.color = 'var(--warning, #d97706)';
+      hint.textContent = `${eff.label} (${deg.toFixed(1)}°) ≥ θc (${critDeg.toFixed(1)}°)：折射光消失，能量 100% 反射`;
+    } else if (f.isCritical) {
+      badge.textContent = '臨界狀態 θ = θc';
+      badge.style.color = 'var(--primary)';
+      hint.textContent = '折射光沿界面掠射 (θ₂ = 90°)，再增大入射角即觸發全反射';
+    } else {
+      badge.textContent = `部分折射與反射 · T ${(f.T * 100).toFixed(0)}%`;
+      badge.style.color = 'var(--primary)';
+      hint.textContent = `${eff.label} < θc：光線同時發生折射 (θ₂ = ${(f.theta2 * RAD).toFixed(1)}°) 與菲涅耳反射`;
+    }
+
+    // Bottom 3 physics telemetry cards
+    const lhs = eff.n1 * Math.sin(eff.thetaRad);
+    const snellEl = document.getElementById('formulaSnell');
+    const snellSub = document.getElementById('formulaSnellSub');
+    if (f.isTIR) {
+      snellEl.textContent = `${eff.n1.toFixed(2)}·sin(${deg.toFixed(1)}°) = ${lhs.toFixed(3)} > ${eff.n2.toFixed(2)}`;
+      snellSub.textContent = 'sinθ₂ > 1 無實數解 → 全反射發生';
+    } else {
+      snellEl.textContent = `${eff.n1.toFixed(2)}·sin(${deg.toFixed(1)}°) = ${eff.n2.toFixed(2)}·sin(${(f.theta2 * RAD).toFixed(1)}°)`;
+      snellSub.textContent = `折射角 θ₂ = ${(f.theta2 * RAD).toFixed(2)}° · 反射率 R = ${(f.R * 100).toFixed(1)}%`;
+    }
+
+    const m2Label = document.getElementById('metric2Label');
+    const m2Val = document.getElementById('metric2Val');
+    const m2Sub = document.getElementById('metric2Sub');
+    const m3Label = document.getElementById('metric3Label');
+    const m3Val = document.getElementById('metric3Val');
+    const m3Sub = document.getElementById('metric3Sub');
+
+    if (state.scene === 'fiber') {
+      const naSq = state.n1 * state.n1 - state.n2 * state.n2;
+      const NA = naSq > 0 ? Math.sqrt(naSq) : 0;
+      const accDeg = NA >= 1 ? 90 : Math.asin(NA) * RAD;
+      m2Label.textContent = '數值孔徑 NA 與最大接收角';
+      m2Val.textContent = naSq > 0 ? `NA = ${NA.toFixed(3)} · θmax = ${accDeg.toFixed(1)}°` : 'n₁ ≤ n₂，無法導光';
+      m2Sub.textContent = state.fiberSkew > 0.02
+        ? `偏斜螺旋光線 (偏心 ${(state.fiberSkew * 100).toFixed(0)}%)：壁面角更大`
+        : '子午光線：θ₀ ≤ θmax 時光束於纖芯內無損傳導';
+    } else {
+      m2Label.textContent = '臨界角條件 (n₁ > n₂)';
+      if (critDeg !== null) {
+        if (state.whiteLight) {
+          const cV = Math.asin(clamp(dispersedIndex(state.n2, 425, true) / dispersedIndex(state.n1, 425, true), 0, 1)) * RAD;
+          const cR = Math.asin(clamp(dispersedIndex(state.n2, 665, true) / dispersedIndex(state.n1, 665, true), 0, 1)) * RAD;
+          m2Val.textContent = `θc(紫) ${cV.toFixed(1)}° ~ θc(紅) ${cR.toFixed(1)}°`;
+          m2Sub.textContent = '紫光折射率大、臨界角較小，會率先發生全反射';
+        } else {
+          m2Val.textContent = `θc = arcsin(n₂/n₁) = ${critDeg.toFixed(2)}°`;
+          m2Sub.textContent = `波速比 v₁/v₂ = n₂/n₁ = ${(eff.n2 / eff.n1).toFixed(3)}`;
+        }
+      } else {
+        m2Val.textContent = '無臨界角 (需 n₁ > n₂)';
+        m2Sub.textContent = '請調高 n₁ 或調低 n₂ 以滿足光密射向光疏條件';
+      }
+    }
+
+    m3Label.textContent = '漸逝波穿透深度 dp';
+    if (f.isTIR) {
+      const radicand = Math.max(1e-6, eff.n1 * eff.n1 * Math.sin(eff.thetaRad) ** 2 - eff.n2 * eff.n2);
+      const dpNm = state.lambdaNm / (2 * Math.PI * Math.sqrt(radicand));
+      const dpLam = dpNm / state.lambdaNm;
+      m3Val.textContent = dpNm > 9999 ? '> 10 μm (近臨界)' : `${Math.round(dpNm)} nm (${dpLam.toFixed(2)}λ)`;
+      m3Sub.textContent = `相位躍變 δs=${(f.phaseS * RAD).toFixed(0)}°, δp=${(f.phaseP * RAD).toFixed(0)}°`;
+    } else {
+      m3Val.textContent = '—（非全反射態）';
+      m3Sub.textContent = '僅當 θ > θc 觸發全反射時，光疏側才形成指數衰減漸逝波';
+    }
+
+    // Update slider readouts
+    document.getElementById('angleReadout').textContent = `${state.angleDeg.toFixed(1)}°`;
+    document.getElementById('n1Readout').textContent = state.n1.toFixed(3);
+    document.getElementById('n2Readout').textContent = state.n2.toFixed(3);
+
+    const critTick = document.getElementById('angleCritTick');
+    if (state.scene === 'fiber') {
+      const naSq = state.n1 * state.n1 - state.n2 * state.n2;
+      const NA = naSq > 0 ? Math.sqrt(naSq) : 0;
+      const accDeg = NA >= 1 ? 90 : Math.asin(NA) * RAD;
+      critTick.textContent = naSq > 0 ? `θmax ≈ ${accDeg.toFixed(1)}°` : '無法導光';
+    } else if (state.scene === 'prism') {
+      critTick.textContent = critDeg !== null ? `0° 水平 (θc ≈ ${critDeg.toFixed(1)}°)` : '0° 水平 (無臨界角)';
+    } else {
+      critTick.textContent = critDeg !== null ? `θc ≈ ${critDeg.toFixed(1)}°` : '無臨界角';
+    }
+
+    const swatch = document.getElementById('lambdaSwatch');
+    const lamOut = document.getElementById('lambdaReadout');
+    if (state.whiteLight) {
+      swatch.style.background = 'linear-gradient(90deg, #7c3aed, #06b6d4, #22c55e, #eab308, #ef4444)';
+      lamOut.textContent = '白光 425–665 nm';
+    } else {
+      const c = wavelengthToRGB(state.lambdaNm);
+      swatch.style.background = rgbStr(c, 1);
+      lamOut.textContent = `${state.lambdaNm} nm`;
+    }
+  }
+
+  // =========================================================================
+  // Main Render Loop
+  // =========================================================================
+  function resizeMainCanvas() {
+    const host = document.getElementById('canvasHost');
+    const rect = host.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = Math.max(280, Math.floor(rect.width));
+    viewH = Math.max(300, Math.floor(rect.height));
+    sceneCanvas.width = Math.round(viewW * dpr);
+    sceneCanvas.height = Math.round(viewH * dpr);
+  }
+
+  let lastTime = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (state.animPlaying) state.phase += dt * 1.45;
+    if (state.autoOrbit && !isDragging) state.cam.targetYaw += dt * 0.28;
+
+    // Smooth camera damping
+    const lerp = 1 - Math.exp(-dt * 11);
+    state.cam.yaw += (state.cam.targetYaw - state.cam.yaw) * lerp;
+    state.cam.pitch += (state.cam.targetPitch - state.cam.pitch) * lerp;
+    state.cam.dist += (state.cam.targetDist - state.cam.dist) * lerp;
+
+    const pal = getThemePalette();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Background optical bench gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, viewH);
+    bg.addColorStop(0, pal.stageTop);
+    bg.addColorStop(1, pal.stageBot);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    const cam = buildCameraBasis();
+    if (state.scene === 'planar') renderPlanarScene(cam, pal);
+    else if (state.scene === 'prism') renderPrismScene(cam, pal);
+    else if (state.scene === 'fiber') renderFiberScene(cam, pal);
+    else if (state.scene === 'semicircle') renderSemicircleScene(cam, pal);
+
+    renderFresnelChart(pal);
+    requestAnimationFrame(frame);
+  }
+
+  // =========================================================================
+  // Scene Switching & Dynamic Sub-Controls
+  // =========================================================================
+  function rebuildSceneSubControls() {
+    const box = document.getElementById('sceneSubControls');
+    const coneLbl = document.getElementById('layerConeLabel');
+    const n1Lbl = document.getElementById('n1Label');
+    const n2Lbl = document.getElementById('n2Label');
+
+    if (state.scene === 'planar') {
+      coneLbl.textContent = state.planarPointSource ? '斯涅耳窗圓錐' : '臨界角圓錐';
+      n1Lbl.textContent = '介質 1 折射率 n₁（光密入射側）';
+      n2Lbl.textContent = '介質 2 折射率 n₂（光疏折射側）';
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="text-[var(--muted-foreground)] font-medium">光源幾何模式</span>
+          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+            <button id="subSingleRay" class="px-2.5 py-1 rounded-md transition-colors ${!state.planarPointSource ? 'is-active' : ''}">單束雷射</button>
+            <button id="subPointSrc" class="px-2.5 py-1 rounded-md transition-colors ${state.planarPointSource ? 'is-active' : ''}">點光源 · 斯涅耳窗</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('subSingleRay').onclick = () => {
+        state.planarPointSource = false;
+        rebuildSceneSubControls();
+        updateTelemetry();
+      };
+      document.getElementById('subPointSrc').onclick = () => {
+        state.planarPointSource = true;
+        rebuildSceneSubControls();
+        updateTelemetry();
+      };
+    } else if (state.scene === 'prism') {
+      coneLbl.textContent = '介面臨界角圓錐';
+      n1Lbl.textContent = '稜鏡折射率 n₁';
+      n2Lbl.textContent = '環境介質折射率 n₂';
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="text-[var(--muted-foreground)] font-medium">稜鏡光路配置</span>
+          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+            <button id="subPrism90" class="px-2.5 py-1 rounded-md transition-colors ${state.prismMode === '90' ? 'is-active' : ''}">90° 直角轉向</button>
+            <button id="subPrism180" class="px-2.5 py-1 rounded-md transition-colors ${state.prismMode === '180' ? 'is-active' : ''}">180° 保羅逆向</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('subPrism90').onclick = () => {
+        state.prismMode = '90';
+        rebuildSceneSubControls();
+        updateTelemetry();
+      };
+      document.getElementById('subPrism180').onclick = () => {
+        state.prismMode = '180';
+        rebuildSceneSubControls();
+        updateTelemetry();
+      };
+    } else if (state.scene === 'fiber') {
+      coneLbl.textContent = '光纖接收錐 (NA)';
+      n1Lbl.textContent = '纖芯折射率 n₁ (Core)';
+      n2Lbl.textContent = '包層折射率 n₂ (Cladding)';
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex flex-col gap-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <label for="skewSlider" class="text-[var(--muted-foreground)] font-medium">三維偏斜螺旋偏移 (Skew Ray)</label>
+            <span id="skewReadout" class="font-mono tabular-nums font-semibold">${Math.round(state.fiberSkew * 100)}%</span>
+          </div>
+          <input id="skewSlider" type="range" min="0" max="0.78" step="0.02" value="${state.fiberSkew}" class="w-full" />
+        </div>
+      `;
+      document.getElementById('skewSlider').oninput = (e) => {
+        state.fiberSkew = parseFloat(e.target.value);
+        document.getElementById('skewReadout').textContent = `${Math.round(state.fiberSkew * 100)}%`;
+        updateTelemetry();
+      };
+    } else {
+      coneLbl.textContent = '臨界角標線與錐面';
+      n1Lbl.textContent = '半圓玻璃磚折射率 n₁';
+      n2Lbl.textContent = '外部介質折射率 n₂';
+      box.classList.add('hidden');
+      box.innerHTML = '';
+    }
+  }
+
+  function applyScene(sceneId, resetParams = true) {
+    state.scene = sceneId;
+    const def = SCENE_DEFAULTS[sceneId];
+    const slider = document.getElementById('angleSlider');
+    slider.min = def.angleMin;
+    slider.max = def.angleMax;
+    document.getElementById('angleMinTick').textContent = `${def.angleMin}°`;
+    document.getElementById('angleMaxTick').textContent = `${def.angleMax}°`;
+    document.getElementById('angleSliderLabel').textContent = def.angleLabel;
+
+    if (resetParams) {
+      state.angleDeg = def.angleDeg;
+      state.n1 = def.n1;
+      state.n2 = def.n2;
+      state.cam.targetYaw = def.yaw;
+      state.cam.targetPitch = def.pitch;
+      state.cam.targetDist = def.dist;
+      slider.value = state.angleDeg;
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    }
+
+    // Highlight active tab
+    document.querySelectorAll('.scene-tab').forEach(btn => {
+      const active = btn.dataset.scene === sceneId;
+      btn.className = `scene-tab ${active ? 'is-active' : ''}`;
+    });
+
+    // Update quick-jump labels for fiber vs others
+    if (sceneId === 'fiber') {
+      document.getElementById('jumpRefract').textContent = '漏光 (θ₀ > θmax)';
+      document.getElementById('jumpCritical').textContent = '臨界接收角';
+      document.getElementById('jumpTIR').textContent = '全反射導光';
+    } else if (sceneId === 'prism') {
+      document.getElementById('jumpRefract').textContent = '稜鏡漏光 (n=1.33)';
+      document.getElementById('jumpCritical').textContent = '臨界狀態';
+      document.getElementById('jumpTIR').textContent = '全反射 (n=1.52)';
+    } else {
+      document.getElementById('jumpRefract').textContent = '折射 (θ < θc)';
+      document.getElementById('jumpCritical').textContent = '臨界角 (θ = θc)';
+      document.getElementById('jumpTIR').textContent = '全反射 (θ > θc)';
+    }
+
+    rebuildSceneSubControls();
+    updateTelemetry();
+  }
+
+  // =========================================================================
+  // Event Listeners (Orbit, Zoom, Sliders, Presets, Theme)
+  // =========================================================================
+  let isDragging = false, lastX = 0, lastY = 0;
+
+  sceneCanvas.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    sceneCanvas.setPointerCapture(e.pointerId);
+  });
+  sceneCanvas.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    state.cam.targetYaw -= dx * 0.0085;
+    state.cam.targetPitch = clamp(state.cam.targetPitch + dy * 0.0075, -1.35, 1.42);
+  });
+  sceneCanvas.addEventListener('pointerup', (e) => {
+    isDragging = false;
+    try { sceneCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+  sceneCanvas.addEventListener('pointercancel', () => { isDragging = false; });
+
+  sceneCanvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.cam.targetDist = clamp(state.cam.targetDist + e.deltaY * 0.006, 5.2, 16.5);
+  }, { passive: false });
+
+  // Tabs
+  document.querySelectorAll('.scene-tab').forEach(btn => {
+    btn.addEventListener('click', () => applyScene(btn.dataset.scene, true));
+  });
+
+  // Sliders
+  document.getElementById('angleSlider').addEventListener('input', (e) => {
+    state.angleDeg = parseFloat(e.target.value);
+    updateTelemetry();
+  });
+  document.getElementById('n1Slider').addEventListener('input', (e) => {
+    state.n1 = parseFloat(e.target.value);
+    updateTelemetry();
+  });
+  document.getElementById('n2Slider').addEventListener('input', (e) => {
+    state.n2 = parseFloat(e.target.value);
+    updateTelemetry();
+  });
+  document.getElementById('lambdaSlider').addEventListener('input', (e) => {
+    state.lambdaNm = parseInt(e.target.value, 10);
+    if (state.whiteLight) {
+      state.whiteLight = false;
+      document.getElementById('whiteLightToggle').checked = false;
+    }
+    updateTelemetry();
+  });
+  document.getElementById('whiteLightToggle').addEventListener('change', (e) => {
+    state.whiteLight = e.target.checked;
+    updateTelemetry();
+  });
+
+  // Material Presets
+  document.querySelectorAll('#n1Presets button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.n1 = parseFloat(btn.dataset.n1);
+      document.getElementById('n1Slider').value = state.n1;
+      updateTelemetry();
+    });
+  });
+  document.querySelectorAll('#n2Presets button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.n2 = parseFloat(btn.dataset.n2);
+      document.getElementById('n2Slider').value = state.n2;
+      updateTelemetry();
+    });
+  });
+
+  // Visual layers
+  document.getElementById('layerCone').addEventListener('change', e => state.layerCone = e.target.checked);
+  document.getElementById('layerWaves').addEventListener('change', e => state.layerWaves = e.target.checked);
+  document.getElementById('layerEvanescent').addEventListener('change', e => state.layerEvanescent = e.target.checked);
+  document.getElementById('layerLabels').addEventListener('change', e => state.layerLabels = e.target.checked);
+
+  // Camera presets
+  document.getElementById('camIso').addEventListener('click', () => {
+    const def = SCENE_DEFAULTS[state.scene];
+    state.autoOrbit = false;
+    state.cam.targetYaw = def.yaw;
+    state.cam.targetPitch = def.pitch;
+    state.cam.targetDist = def.dist;
+    updateAutoOrbitBtn();
+  });
+  document.getElementById('camFront').addEventListener('click', () => {
+    state.autoOrbit = false;
+    if (state.scene === 'semicircle') {
+      state.cam.targetYaw = 0;
+      state.cam.targetPitch = 1.40;
+    } else {
+      state.cam.targetYaw = 0;
+      state.cam.targetPitch = 0.02;
+    }
+    updateAutoOrbitBtn();
+  });
+  document.getElementById('camTop').addEventListener('click', () => {
+    state.autoOrbit = false;
+    state.cam.targetYaw = 0.01;
+    state.cam.targetPitch = 1.38;
+    updateAutoOrbitBtn();
+  });
+  function updateAutoOrbitBtn() {
+    const b = document.getElementById('camAuto');
+    b.style.background = state.autoOrbit ? 'var(--primary)' : '';
+    b.style.color = state.autoOrbit ? 'var(--primary-foreground)' : '';
+  }
+  document.getElementById('camAuto').addEventListener('click', () => {
+    state.autoOrbit = !state.autoOrbit;
+    updateAutoOrbitBtn();
+  });
+  document.getElementById('zoomIn').addEventListener('click', () => {
+    state.cam.targetDist = clamp(state.cam.targetDist - 1.2, 5.2, 16.5);
+  });
+  document.getElementById('zoomOut').addEventListener('click', () => {
+    state.cam.targetDist = clamp(state.cam.targetDist + 1.2, 5.2, 16.5);
+  });
+
+  // Play / Pause animation
+  document.getElementById('toggleAnim').addEventListener('click', (e) => {
+    state.animPlaying = !state.animPlaying;
+    e.target.textContent = state.animPlaying ? '暫停波動' : '播放波動';
+  });
+
+  // Quick State Jumpers
+  document.getElementById('jumpRefract').addEventListener('click', () => {
+    if (state.scene === 'prism') {
+      state.n1 = 1.333; state.n2 = 1.000; state.angleDeg = 0;
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    } else if (state.scene === 'fiber') {
+      if (state.n1 <= state.n2) { state.n1 = 1.52; state.n2 = 1.38; }
+      const NA = Math.sqrt(Math.max(0, state.n1 * state.n1 - state.n2 * state.n2));
+      const acc = NA >= 1 ? 75 : Math.asin(NA) * RAD;
+      state.angleDeg = clamp(acc + 16, 5, 76);
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    } else {
+      if (state.n1 <= state.n2) { state.n1 = 1.52; state.n2 = 1.00; }
+      const cDeg = Math.asin(clamp(state.n2 / state.n1, 0, 1)) * RAD;
+      state.angleDeg = clamp(Math.round((cDeg * 0.62) * 5) / 5, 8, 82);
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    }
+    document.getElementById('angleSlider').value = state.angleDeg;
+    updateTelemetry();
+  });
+
+  document.getElementById('jumpCritical').addEventListener('click', () => {
+    if (state.n1 <= state.n2) {
+      state.n1 = 1.520;
+      state.n2 = state.scene === 'fiber' ? 1.380 : 1.000;
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    }
+    if (state.scene === 'fiber') {
+      const NA = Math.sqrt(Math.max(0, state.n1 * state.n1 - state.n2 * state.n2));
+      state.angleDeg = clamp(NA >= 1 ? 76 : Math.asin(NA) * RAD, 0, 78);
+    } else if (state.scene === 'prism') {
+      state.n1 = 1.415; state.n2 = 1.000; state.angleDeg = 0;
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    } else {
+      const cDeg = Math.asin(clamp(state.n2 / state.n1, 0, 1)) * RAD;
+      state.angleDeg = clamp(Number(cDeg.toFixed(1)), 0, 86);
+    }
+    document.getElementById('angleSlider').value = state.angleDeg;
+    updateTelemetry();
+  });
+
+  document.getElementById('jumpTIR').addEventListener('click', () => {
+    if (state.scene === 'prism') {
+      state.n1 = 1.520; state.n2 = 1.000; state.angleDeg = 0;
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    } else if (state.scene === 'fiber') {
+      if (state.n1 <= state.n2) { state.n1 = 1.52; state.n2 = 1.38; }
+      const NA = Math.sqrt(Math.max(0, state.n1 * state.n1 - state.n2 * state.n2));
+      const acc = NA >= 1 ? 55 : Math.asin(NA) * RAD;
+      state.angleDeg = clamp(acc * 0.62, 10, 60);
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    } else {
+      if (state.n1 <= state.n2) { state.n1 = 1.52; state.n2 = 1.00; }
+      const cDeg = Math.asin(clamp(state.n2 / state.n1, 0, 1)) * RAD;
+      state.angleDeg = clamp(Math.round((cDeg + 14) * 5) / 5, 10, 84);
+      document.getElementById('n1Slider').value = state.n1;
+      document.getElementById('n2Slider').value = state.n2;
+    }
+    document.getElementById('angleSlider').value = state.angleDeg;
+    updateTelemetry();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.whiteLight = false;
+    state.planarPointSource = false;
+    state.prismMode = '90';
+    state.fiberSkew = 0;
+    state.lambdaNm = 532;
+    state.layerCone = true;
+    state.layerWaves = true;
+    state.layerEvanescent = true;
+    state.layerLabels = true;
+    document.getElementById('whiteLightToggle').checked = false;
+    document.getElementById('lambdaSlider').value = 532;
+    document.getElementById('layerCone').checked = true;
+    document.getElementById('layerWaves').checked = true;
+    document.getElementById('layerEvanescent').checked = true;
+    document.getElementById('layerLabels').checked = true;
+    applyScene(state.scene, true);
+  });
+
+  // Live theme sync & resize
+  window.addEventListener('themechange', () => {
+    renderFresnelChart(getThemePalette());
+  });
+  new ResizeObserver(() => resizeMainCanvas()).observe(document.getElementById('canvasHost'));
+
+
+  const themeBtn = document.getElementById('themeToggleBtn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      themeBtn.textContent = isLight ? '深色模式' : '淺色模式';
+      window.dispatchEvent(new Event('themechange'));
+    });
+  }
+
+  // Init
+  resizeMainCanvas();
+  applyScene('planar', true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
