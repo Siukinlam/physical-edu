@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>光的衍射、薄膜干涉与偏振交互实验室 — 高中物理波动光学</title>
+  <meta name="description" content="面向高中物理课堂演示的波动光学交互实验室：肥皂膜与镜头增透膜、空气劈尖测平整度、单缝/艾里斑/泊松亮斑/光栅衍射、偏振马吕斯定律与生活应用。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="../index.html" class="brand-home-link" title="返回物理交互实验室首页">
+          <span class="brand-mark brand-mark-violet" aria-hidden="true">φ</span>
+          <div class="brand-copy">
+            <span class="brand-title">波动光学实验室</span>
+            <span class="brand-badge">高中物理专题六</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="波动光学演示模块">
+        <button type="button" id="tab-film" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-film" data-tab="film" data-testid="tab-film"><span class="tab-num">1</span> 薄膜干涉</button>
+        <button type="button" id="tab-wedge" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-wedge" data-tab="wedge" data-testid="tab-wedge"><span class="tab-num">2</span> 空气劈尖</button>
+        <button type="button" id="tab-diffraction" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-diffraction" data-tab="diffraction" data-testid="tab-diffraction"><span class="tab-num">3</span> 光的衍射与光栅</button>
+        <button type="button" id="tab-polarization" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-polarization" data-tab="polarization" data-testid="tab-polarization"><span class="tab-num">4</span> 光的偏振</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-lab-switcher" class="btn btn-lab-link" aria-expanded="false" aria-controls="lab-switcher-popover" data-testid="btn-lab-switcher">
+          <span>切换专题</span>
+          <svg class="ui-icon-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
+          </svg>
+        </button>
+
+        <div id="lab-switcher-popover" class="lab-switcher-popover" role="menu" aria-label="切换物理交互专题" hidden>
+          <div class="shortcuts-header">
+            <h2 class="shortcuts-title">物理交互实验室 · 系列专题</h2>
+          </div>
+          <div class="lab-switcher-list">
+            <a href="../index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark">ω</span>
+              <span class="lab-switcher-copy">
+                <strong>专题一：简谐运动与机械波</strong>
+                <span>弹簧振子 · 机械波 · 双图辨析 · 驻波</span>
+              </span>
+            </a>
+            <a href="../interference-diffraction/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-teal">λ</span>
+              <span class="lab-switcher-copy">
+                <strong>专题二：波的干涉与衍射</strong>
+                <span>二维水波干涉 · 相干条件 · 单缝/障碍物衍射</span>
+              </span>
+            </a>
+            <a href="../total-internal-reflection/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-amber">θc</span>
+              <span class="lab-switcher-copy">
+                <strong>专题三：三维光学与全反射</strong>
+                <span>斯涅耳窗 · 全反射棱镜 · 光导纤维 · 色散</span>
+              </span>
+            </a>
+            <a href="../double-slit/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-cobalt">Δx</span>
+              <span class="lab-switcher-copy">
+                <strong>专题四：杨氏双缝干涉</strong>
+                <span>光学条纹 · 白光色散 · 测波长实验 · 衍射包络</span>
+              </span>
+            </a>
+            <a href="../block-plank-conveyor/index.html" class="lab-switcher-item" role="menuitem">
+              <span class="lab-hub-mark lab-hub-mark-crimson">μ</span>
+              <span class="lab-switcher-copy">
+                <strong>专题五：滑块木板与传送带</strong>
+                <span>三维受力与划痕 · 外力临界 · 水平/倾斜传送带</span>
+              </span>
+            </a>
+            <a href="index.html" class="lab-switcher-item is-current" role="menuitem" aria-current="page">
+              <span class="lab-hub-mark lab-hub-mark-violet">φ</span>
+              <span class="lab-switcher-copy">
+                <strong>专题六：薄膜干涉、衍射与偏振（当前）</strong>
+                <span>肥皂膜增透膜 · 空气劈尖 · 泊松亮斑光栅 · 偏振</span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <button type="button" id="btn-drawer-toggle" class="btn btn-chrome btn-drawer-toggle" aria-expanded="false" aria-controls="control-rail" data-testid="btn-drawer-toggle">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="2.5" y1="4.5" x2="13.5" y2="4.5"></line>
+            <circle cx="5.5" cy="4.5" r="1.5" fill="currentColor"></circle>
+            <line x1="2.5" y1="8" x2="13.5" y2="8"></line>
+            <circle cx="10.5" cy="8" r="1.5" fill="currentColor"></circle>
+            <line x1="2.5" y1="11.5" x2="13.5" y2="11.5"></line>
+            <circle cx="7" cy="11.5" r="1.5" fill="currentColor"></circle>
+          </svg>
+          <span class="drawer-toggle-label">展开控制</span>
+        </button>
+
+        <button type="button" id="btn-projection-mode" class="btn btn-chrome" aria-pressed="false" data-testid="btn-projection-mode">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"></rect>
+            <line x1="5.5" y1="13.5" x2="10.5" y2="13.5"></line>
+            <line x1="8" y1="11" x2="8" y2="13.5"></line>
+          </svg>
+          <span>投屏模式</span>
+        </button>
+
+        <button type="button" id="btn-shortcuts-help" class="btn btn-chrome" aria-expanded="false" aria-controls="shortcuts-popover" data-testid="btn-shortcuts-help">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.75" y="3.5" width="12.5" height="9" rx="1.75"></rect>
+            <line x1="4.5" y1="6.5" x2="5.5" y2="6.5"></line>
+            <line x1="7.5" y1="6.5" x2="8.5" y2="6.5"></line>
+            <line x1="10.5" y1="6.5" x2="11.5" y2="6.5"></line>
+            <line x1="5" y1="9.75" x2="11" y2="9.75"></line>
+          </svg>
+          <span>快捷键</span>
+        </button>
+
+        <div id="shortcuts-popover" class="shortcuts-popover" role="dialog" aria-label="键盘快捷键说明" hidden>
+          <div class="shortcuts-header">
+            <h2 class="shortcuts-title">课堂演示快捷键</h2>
+          </div>
+          <ul class="shortcuts-list">
+            <li><span>切换模块 1 至 4</span><span class="kbd">1 – 4</span></li>
+            <li><span>播放/暂停光波动画</span><span class="kbd">Space</span></li>
+            <li><span>微调检偏器 / 探测点</span><span class="kbd">← / →</span></li>
+            <li><span>重置当前模块</span><span class="kbd">R</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div class="workspace-grid">
+      <!-- Left Stage Column -->
+      <section class="stage-column surface-panel" aria-label="波动光学交互演示舞台">
+        <div class="stage-header">
+          <div class="stage-title-row">
+            <div class="stage-heading-copy">
+              <h1 id="module-title" class="module-title">薄膜干涉：肥皂膜水平条纹、重力流淌与镜头增透膜</h1>
+              <p id="module-subtitle" class="module-subtitle">对比前后表面反射的半波损失规律，观察肥皂膜上疏下密条纹、顶部暗纹及相机镜头淡紫色增透原理</p>
+            </div>
+            <div class="stage-quick-actions">
+              <button type="button" id="btn-anim-toggle" class="btn btn-subtle-pill" aria-pressed="true">暂停动画</button>
+              <button type="button" id="btn-reset" class="btn btn-subtle-pill" title="重置当前模块（R）">重置</button>
+            </div>
+          </div>
+          <div id="live-formula" class="live-formula-strip" aria-live="off" data-testid="live-formula"></div>
+        </div>
+
+        <div class="stage-viewport">
+          <section id="panel-film" class="stage-panel" role="tabpanel" aria-labelledby="tab-film">
+            <div class="canvas-wrap">
+              <canvas id="canvas-wo-film" class="stage-canvas" aria-label="薄膜干涉演示画布" data-testid="canvas-wo-film"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-wedge" class="stage-panel" role="tabpanel" aria-labelledby="tab-wedge" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-wo-wedge" class="stage-canvas" aria-label="空气劈尖平整度检测画布" data-testid="canvas-wo-wedge"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-diffraction" class="stage-panel" role="tabpanel" aria-labelledby="tab-diffraction" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-wo-diffraction" class="stage-canvas" aria-label="光的衍射与光栅演示画布" data-testid="canvas-wo-diffraction"></canvas>
+            </div>
+          </section>
+
+          <section id="panel-polarization" class="stage-panel" role="tabpanel" aria-labelledby="tab-polarization" hidden>
+            <div class="canvas-wrap">
+              <canvas id="canvas-wo-polarization" class="stage-canvas" aria-label="光的偏振演示画布" data-testid="canvas-wo-polarization"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- Unified Live Telemetry Ribbon -->
+        <div class="telemetry-bar" role="region" aria-label="实时光学读数">
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="film">
+            <div class="telemetry-cell">
+              <span id="ro-film-l1" class="telemetry-label"><span class="sem-dot dot-violet"></span>探测点膜厚 <span class="var">d</span></span>
+              <span id="readout-film-1" class="telemetry-value">312 nm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-film-l2" class="telemetry-label"><span class="sem-dot dot-teal"></span>有效光程差</span>
+              <span id="readout-film-2" class="telemetry-value">1105 nm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-film-l3" class="telemetry-label"><span class="sem-dot dot-amber"></span>反射光强</span>
+              <span id="readout-film-3" class="telemetry-value">92%</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-film-l4" class="telemetry-label"><span class="sem-dot dot-crimson"></span>条纹 / 镀膜特征</span>
+              <span id="readout-film-4" class="telemetry-value">亮纹区</span>
+            </div>
+          </div>
+
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="wedge" hidden>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>相邻暗纹间距 <span class="op-greek">Δ</span><span class="var">l</span></span>
+              <span id="readout-wedge-dx" class="telemetry-value">2.95 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>缺陷位置 <span class="var">x</span>/<span class="var">L</span></span>
+              <span id="readout-wedge-x" class="telemetry-value">48%</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>缺陷深度/高度</span>
+              <span id="readout-wedge-depth" class="telemetry-value">1.2 · λ/2</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label"><span class="sem-dot dot-crimson"></span>条纹弯曲判据</span>
+              <span id="readout-wedge-rule" class="telemetry-value">向劈棱（左）弯</span>
+            </div>
+          </div>
+
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="diffraction" hidden>
+            <div class="telemetry-cell">
+              <span id="ro-diff-l1" class="telemetry-label"><span class="sem-dot dot-violet"></span>特征尺寸</span>
+              <span id="readout-diff-1" class="telemetry-value">0.14 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-diff-l2" class="telemetry-label"><span class="sem-dot dot-amber"></span>核心光学参数</span>
+              <span id="readout-diff-2" class="telemetry-value">7.60 mm</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-diff-l3" class="telemetry-label"><span class="sem-dot dot-teal"></span>规律特征</span>
+              <span id="readout-diff-3" class="telemetry-value">w₀ = 2lλ/a</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-diff-l4" class="telemetry-label"><span class="sem-dot dot-crimson"></span>现象提示</span>
+              <span id="readout-diff-4" class="telemetry-value">缝越窄越宽越暗</span>
+            </div>
+          </div>
+
+          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="polarization" hidden>
+            <div class="telemetry-cell">
+              <span id="ro-pol-l1" class="telemetry-label"><span class="sem-dot dot-cobalt"></span>起偏角 / 入射角</span>
+              <span id="readout-pol-1" class="telemetry-value">90°</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-pol-l2" class="telemetry-label"><span class="sem-dot dot-violet"></span>检偏 / 透振轴</span>
+              <span id="readout-pol-2" class="telemetry-value">90°</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-pol-l3" class="telemetry-label"><span class="sem-dot dot-teal"></span>透射比 / 抑制率</span>
+              <span id="readout-pol-3" class="telemetry-value">100%</span>
+            </div>
+            <div class="telemetry-cell">
+              <span id="ro-pol-l4" class="telemetry-label"><span class="sem-dot dot-crimson"></span>物理状态</span>
+              <span id="readout-pol-4" class="telemetry-value">最亮</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cohesive Right Inspector Rail -->
+      <aside id="control-rail" class="control-rail surface-panel" aria-label="参数设置与情景预设">
+        <div class="drawer-header">
+          <span class="drawer-title">波动光学参数与情景控制</span>
+          <button type="button" id="btn-drawer-close" class="btn btn-icon-close" aria-label="收起控制面板">
+            <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="4" x2="12" y2="12"></line>
+              <line x1="12" y1="4" x2="4" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+
+        <section class="rail-section">
+          <h2 class="rail-heading">典型情景预设</h2>
+          <div id="preset-bar" class="preset-bar" role="group" aria-label="典型情景预设" data-testid="preset-bar"></div>
+        </section>
+
+        <section class="rail-section">
+          <h2 class="rail-heading">参数与实验控制</h2>
+
+          <!-- Module 1 Controls: Thin Film -->
+          <div class="controls-group" data-module="film">
+            <div class="control-block">
+              <div class="seg-group" role="group" aria-label="薄膜干涉类型">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-film-mode="soap">肥皂膜</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-film-mode="ar">镜头增透膜</button>
+              </div>
+            </div>
+
+            <div id="film-soap-controls">
+              <div class="control-block">
+                <div class="seg-group" role="group" aria-label="光源模式">
+                  <button type="button" class="seg-btn is-active" aria-pressed="true" data-film-light="white">白光彩色</button>
+                  <button type="button" class="seg-btn" aria-pressed="false" data-film-light="mono">单色光</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="肥皂膜厚度分布" style="margin-top:6px;">
+                  <button type="button" class="seg-btn is-active" aria-pressed="true" data-film-profile="gravity">重力上疏下密</button>
+                  <button type="button" class="seg-btn" aria-pressed="false" data-film-profile="wedge">理想等距楔形</button>
+                </div>
+              </div>
+
+              <div class="control-block">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-film-lambda">单色光波长 <span class="var">λ</span><sub>0</sub></label>
+                    <output id="val-film-lambda" class="slider-output">550 nm</output>
+                  </div>
+                  <input type="range" id="slider-film-lambda" min="380" max="760" step="1" value="550">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-film-n">肥皂膜折射率 <span class="var">n</span></label>
+                    <output id="val-film-n" class="slider-output">1.33</output>
+                  </div>
+                  <input type="range" id="slider-film-n" min="1.25" max="1.45" step="0.01" value="1.33">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-film-probe">探测高度 <span class="var">h</span></label>
+                    <output id="val-film-probe" class="slider-output">38%</output>
+                  </div>
+                  <input type="range" id="slider-film-probe" min="0" max="100" step="1" value="38">
+                </div>
+              </div>
+
+              <div class="toggle-list">
+                <label class="toggle-row">
+                  <span class="toggle-text">开启重力向下流淌（条纹下移）</span>
+                  <input type="checkbox" id="toggle-film-drain" class="toggle-switch">
+                </label>
+                <label class="toggle-row">
+                  <span class="toggle-text">显示前/后反射波合成位相图</span>
+                  <input type="checkbox" id="toggle-film-phase" class="toggle-switch" checked>
+                </label>
+              </div>
+            </div>
+
+            <div id="film-ar-controls" hidden>
+              <div class="control-block">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-ar-d">增透膜厚度 <span class="var">d</span></label>
+                    <output id="val-ar-d" class="slider-output">100 nm</output>
+                  </div>
+                  <input type="range" id="slider-ar-d" min="0" max="300" step="1" value="100">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-ar-nf">膜折射率 <span class="var">n</span><sub>膜</sub> (MgF₂)</label>
+                    <output id="val-ar-nf" class="slider-output">1.38</output>
+                  </div>
+                  <input type="range" id="slider-ar-nf" min="1.20" max="1.48" step="0.01" value="1.38">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-ar-lambda">目标消反波长 <span class="var">λ</span><sub>0</sub></label>
+                    <output id="val-ar-lambda" class="slider-output">550 nm</output>
+                  </div>
+                  <input type="range" id="slider-ar-lambda" min="400" max="700" step="5" value="550">
+                </div>
+                <div class="chip-row" style="margin-top:4px;">
+                  <button type="button" class="btn btn-chip-soft" id="btn-ar-snap-min">一键设 d = λ₀/(4n)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 2 Controls: Air Wedge -->
+          <div class="controls-group" data-module="wedge" hidden>
+            <div class="control-block">
+              <div class="seg-group seg-group-4" role="group" aria-label="工件表面缺陷类型">
+                <button type="button" class="seg-btn" aria-pressed="false" data-wedge-defect="flat">平整</button>
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-wedge-defect="concave">凹陷</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-wedge-defect="convex">凸起</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-wedge-defect="both">对比</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-wedge-spacer">右端垫片厚度 <span class="var">H</span></label>
+                  <output id="val-wedge-spacer" class="slider-output">3.0 μm</output>
+                </div>
+                <input type="range" id="slider-wedge-spacer" min="1.5" max="6.0" step="0.1" value="3.0">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-wedge-depth">缺陷深度/高度</label>
+                  <output id="val-wedge-depth" class="slider-output">1.2 · λ/2</output>
+                </div>
+                <input type="range" id="slider-wedge-depth" min="0" max="2.0" step="0.1" value="1.2">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-wedge-lambda">单色光波长 <span class="var">λ</span><sub>0</sub></label>
+                  <output id="val-wedge-lambda" class="slider-output">589 nm</output>
+                </div>
+                <input type="range" id="slider-wedge-lambda" min="400" max="700" step="1" value="589">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="slider-wedge-order">高亮等厚线级次 <span class="var">k</span></label>
+                  <output id="val-wedge-order" class="slider-output">k = 4</output>
+                </div>
+                <input type="range" id="slider-wedge-order" min="1" max="12" step="1" value="4">
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">高亮显示等厚线（辅助判弯曲）</span>
+                <input type="checkbox" id="toggle-wedge-contour" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">显示前后干涉反射面与半波损失</span>
+                <input type="checkbox" id="toggle-wedge-labels" class="toggle-switch" checked>
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 3 Controls: Diffraction & Grating -->
+          <div class="controls-group" data-module="diffraction" hidden>
+            <div class="control-block">
+              <div class="seg-group seg-group-4" role="group" aria-label="衍射实验类型">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-diff-mode="singleSlit">单缝</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-diff-mode="circularAperture">圆孔</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-diff-mode="poissonSpot">泊松斑</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-diff-mode="grating">光栅</button>
+              </div>
+            </div>
+
+            <div class="control-block" id="diff-light-block">
+              <div class="seg-group" role="group" aria-label="光源模式">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-diff-light="white">白光彩色</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-diff-light="mono">单色光</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-row" id="diff-wl-row">
+                <div class="slider-head">
+                  <label for="slider-diff-lambda">波长 <span class="var">λ</span><sub>0</sub></label>
+                  <output id="val-diff-lambda" class="slider-output">532 nm</output>
+                </div>
+                <input type="range" id="slider-diff-lambda" min="380" max="760" step="1" value="532">
+              </div>
+
+              <div id="diff-slit-controls">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-diff-a">狭缝宽度 <span class="var">a</span></label>
+                    <output id="val-diff-a" class="slider-output">0.14 mm</output>
+                  </div>
+                  <input type="range" id="slider-diff-a" min="0.05" max="0.50" step="0.01" value="0.14">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-diff-l">缝屏距 <span class="var">l</span></label>
+                    <output id="val-diff-l" class="slider-output">1.00 m</output>
+                  </div>
+                  <input type="range" id="slider-diff-l" min="0.50" max="1.50" step="0.05" value="1.00">
+                </div>
+              </div>
+
+              <div id="diff-airy-controls" hidden>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-diff-D">圆孔直径 <span class="var">D</span></label>
+                    <output id="val-diff-D" class="slider-output">0.30 mm</output>
+                  </div>
+                  <input type="range" id="slider-diff-D" min="0.10" max="0.80" step="0.02" value="0.30">
+                </div>
+              </div>
+
+              <div id="diff-poisson-controls" hidden>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-diff-diskD">不透光圆盘直径 <span class="var">D</span></label>
+                    <output id="val-diff-diskD" class="slider-output">1.20 mm</output>
+                  </div>
+                  <input type="range" id="slider-diff-diskD" min="0.60" max="1.50" step="0.04" value="1.20">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-diff-diskL">盘屏距离 <span class="var">l</span></label>
+                    <output id="val-diff-diskL" class="slider-output">0.25 m</output>
+                  </div>
+                  <input type="range" id="slider-diff-diskL" min="0.20" max="0.60" step="0.02" value="0.25">
+                </div>
+              </div>
+
+              <div id="diff-grating-controls" hidden>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-diff-N">狭缝条数 <span class="var">N</span></label>
+                    <output id="val-diff-N" class="slider-output">8 条</output>
+                  </div>
+                  <input type="range" id="slider-diff-N" min="2" max="16" step="1" value="8">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-diff-d">光栅常数 <span class="var">d</span></label>
+                    <output id="val-diff-d" class="slider-output">4.0 μm</output>
+                  </div>
+                  <input type="range" id="slider-diff-d" min="2.0" max="10.0" step="0.2" value="4.0">
+                </div>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span class="toggle-text">人眼视觉增益（看清暗弱次级条纹）</span>
+                <input type="checkbox" id="toggle-diff-boost" class="toggle-switch" checked>
+              </label>
+              <label class="toggle-row" id="row-diff-shadow" hidden>
+                <span class="toggle-text">标出几何阴影边界虚线圆</span>
+                <input type="checkbox" id="toggle-diff-shadow" class="toggle-switch" checked>
+              </label>
+            </div>
+          </div>
+
+          <!-- Module 4 Controls: Polarization -->
+          <div class="controls-group" data-module="polarization" hidden>
+            <div class="control-block">
+              <div class="seg-group seg-group-3" role="group" aria-label="偏振场景切换">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-pol-mode="analyzer">起偏与检偏</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-pol-mode="glare">消眩光太阳镜</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-pol-mode="cinema3d">偏振3D电影</button>
+              </div>
+            </div>
+
+            <div id="pol-analyzer-controls">
+              <div class="control-block">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-pol-p1">起偏器 P₁ 角度</label>
+                    <output id="val-pol-p1" class="slider-output">90°</output>
+                  </div>
+                  <input type="range" id="slider-pol-p1" min="0" max="180" step="1" value="90">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-pol-p2">检偏器 P₂ 角度</label>
+                    <output id="val-pol-p2" class="slider-output">90°</output>
+                  </div>
+                  <input type="range" id="slider-pol-p2" min="0" max="360" step="1" value="90">
+                </div>
+                <div class="chip-row">
+                  <button type="button" class="btn btn-chip-soft" data-pol-rel="0">平行 0° (最亮)</button>
+                  <button type="button" class="btn btn-chip-soft" data-pol-rel="60">60° (1/4)</button>
+                  <button type="button" class="btn btn-chip-soft" data-pol-rel="90">正交 90° (消光)</button>
+                </div>
+              </div>
+              <div class="toggle-list">
+                <label class="toggle-row">
+                  <span class="toggle-text">显示横波(绳)/纵波(弹簧)类比图</span>
+                  <input type="checkbox" id="toggle-pol-analogy" class="toggle-switch" checked>
+                </label>
+              </div>
+            </div>
+
+            <div id="pol-glare-controls" hidden>
+              <div class="control-block">
+                <div class="seg-group" role="group" aria-label="反射介质表面">
+                  <button type="button" class="seg-btn is-active" aria-pressed="true" data-pol-medium="water">湖面水波 (n=1.33)</button>
+                  <button type="button" class="seg-btn" aria-pressed="false" data-pol-medium="glass">玻璃橱窗 (n=1.50)</button>
+                </div>
+                <div class="slider-row" style="margin-top:8px;">
+                  <div class="slider-head">
+                    <label for="slider-pol-inc">阳光入射角 <span class="var">θ</span><sub>i</sub></label>
+                    <output id="val-pol-inc" class="slider-output">53°</output>
+                  </div>
+                  <input type="range" id="slider-pol-inc" min="20" max="80" step="1" value="53">
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <label for="slider-pol-lens">偏振镜透振轴方向</label>
+                    <output id="val-pol-lens" class="slider-output">90°（竖直）</output>
+                  </div>
+                  <input type="range" id="slider-pol-lens" min="0" max="90" step="1" value="90">
+                </div>
+              </div>
+            </div>
+
+            <div id="pol-cinema-controls" hidden>
+              <div class="control-block">
+                <div class="seg-group seg-group-3" role="group" aria-label="观影方式">
+                  <button type="button" class="seg-btn is-active" aria-pressed="true" data-pol-viewer="glasses">戴3D镜</button>
+                  <button type="button" class="seg-btn" aria-pressed="false" data-pol-viewer="naked">摘眼镜</button>
+                  <button type="button" class="seg-btn" aria-pressed="false" data-pol-viewer="oneEye">闭一只眼</button>
+                </div>
+                <div class="slider-row" style="margin-top:8px;">
+                  <div class="slider-head">
+                    <label for="slider-pol-tilt">观众歪头倾角 <span class="var">φ</span></label>
+                    <output id="val-pol-tilt" class="slider-output">0°</output>
+                  </div>
+                  <input type="range" id="slider-pol-tilt" min="-90" max="90" step="1" value="0">
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Collapsible Core Keypoints Accordion -->
+        <details class="rail-section keypoints-card keypoints-accordion" open>
+          <summary class="rail-accordion-summary">
+            <h2 class="rail-heading-inline">本模块核心物理规律</h2>
+            <svg class="accordion-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
+            </svg>
+          </summary>
+
+          <div class="keypoints-body">
+            <ul class="keypoints-list keypoints-group" data-module="film">
+              <li><strong>等厚水平条纹：</strong>竖直肥皂膜受重力上薄下厚，同一水平线厚度相等，下部变化更快故<strong>上疏下密</strong>。</li>
+              <li><strong>半波损失口诀：</strong>光疏→光密反射有半波损失（+<span class="var">λ</span>/2）；肥皂膜顶部 <span class="var">d</span>→0 仅前表面有损失，故顶部为<strong>暗纹</strong>。</li>
+              <li><strong>增透膜条件：</strong>空气 &lt; 膜 &lt; 玻璃，双界面半波损失抵消，最小厚度 <strong><span class="var">d</span><sub>min</sub> = <span class="var">λ</span><sub>0</sub>/(4<span class="var">n</span>)</strong> 消绿光呈淡紫色。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="wedge" hidden>
+              <li><strong>条纹间距：</strong><span class="op-greek">Δ</span><span class="var">l</span> = <span class="var">Lλ</span><sub>0</sub>/(2<span class="var">H</span>)，垫片加厚则条纹变密，劈棱处 <span class="var">d</span>=0 为暗纹。</li>
+              <li><strong>凹凸判据口诀：</strong>条纹向<strong>劈棱（薄端）</strong>弯曲为<strong>凹陷</strong>；向<strong>垫片（厚端）</strong>弯曲为<strong>凸起</strong>。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="diffraction" hidden>
+              <li><strong>单缝衍射：</strong>中央亮纹最宽最亮，缝越窄衍射越明显（<strong>变宽且变暗</strong>），白光呈现宽白心与内紫外红彩纹。</li>
+              <li><strong>泊松亮斑与艾里斑：</strong>圆盘阴影正中出现亮斑（<span class="op-greek">Δ</span><span class="var">r</span>=0）证实光的波动性；小圆孔呈艾里斑决定分辨率。</li>
+              <li><strong>光栅分光：</strong><span class="var">d</span>sin<span class="var">θ</span> = <span class="var">kλ</span>，狭缝越多主极大越细越亮（峰值 ∝ <span class="var">N</span>²），白光被锐利色散。</li>
+            </ul>
+
+            <ul class="keypoints-list keypoints-group" data-module="polarization" hidden>
+              <li><strong>横波铁证：</strong>只有<strong>横波</strong>才能发生偏振现象；自然光经起偏器后光强减半且偏振方向随起偏器旋转。</li>
+              <li><strong>马吕斯定律：</strong><span class="var">I</span><sub>2</sub> = <span class="var">I</span><sub>1</sub>cos²<span class="var">θ</span>，两偏振片正交（90°）时完全消光。</li>
+              <li><strong>生活应用：</strong>水面反射眩光多为水平偏振，太阳镜须用<strong>竖直透振轴（90°）</strong>过滤。</li>
+            </ul>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <!-- Below-the-Fold Collapsible Reference & Self-Check Drawer -->
+    <div class="deepening-section">
+      <details id="deepening-drawer" class="deepening-drawer surface-panel">
+        <summary class="deepening-summary">
+          <div class="deepening-summary-copy">
+            <span class="deepening-title">高中波动光学核心考点对比与高考易错微测</span>
+            <span class="deepening-meta">薄膜干涉 · 劈尖测平整度 · 衍射光栅 · 光的偏振 · 8 道高考高频微测</span>
+          </div>
+          <span class="deepening-pill">
+            <span class="deepening-pill-open">展开参考</span>
+            <span class="deepening-pill-close">收起参考</span>
+            <svg class="accordion-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3.5 5.25 7 8.75 10.5 5.25"></polyline>
+            </svg>
+          </span>
+        </summary>
+
+        <div class="deepening-body">
+          <section class="compare-table-card" aria-labelledby="compare-table-heading">
+            <h2 id="compare-table-heading" class="section-heading">高中波动光学四大核心现象速查表</h2>
+            <div class="table-scroll">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">现象名称</th>
+                    <th scope="col">核心原理与公式</th>
+                    <th scope="col">典型图样特征</th>
+                    <th scope="col">高考高频考点</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">薄膜干涉</th>
+                    <td>前后表面分振幅反射，<span class="op-greek">Δ</span><span class="var">L</span> = 2<span class="var">nd</span> (+半波损失)</td>
+                    <td>水平等厚条纹、上疏下密、顶部极薄暗纹</td>
+                    <td>流淌时条纹下移；增透膜 <span class="var">d</span> = <span class="var">λ</span><sub>0</sub>/(4<span class="var">n</span>) 呈淡紫色</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">空气劈尖</th>
+                    <td>等厚干涉，<span class="op-greek">Δ</span><span class="var">l</span> = <span class="var">Lλ</span><sub>0</sub>/(2<span class="var">H</span>)</td>
+                    <td>平行直条纹，缺陷处向一侧弯曲</td>
+                    <td>凹陷向劈棱弯、凸起向厚端弯；加垫片条纹变密</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">光的衍射 / 光栅</th>
+                    <td>单缝 <span class="var">w</span><sub>0</sub> = 2<span class="var">lλ</span>/<span class="var">a</span>；光栅 <span class="var">d</span>sin<span class="var">θ</span> = <span class="var">kλ</span></td>
+                    <td>中央宽亮纹、艾里斑、泊松亮斑、锐利彩虹</td>
+                    <td>缝窄变宽变暗；泊松亮斑证波动性；区分双缝与单缝</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">光的偏振</th>
+                    <td>马吕斯定律 <span class="var">I</span><sub>2</sub> = <span class="var">I</span><sub>1</sub>cos²<span class="var">θ</span></td>
+                    <td>正交偏振片消光；反射眩光高度偏振</td>
+                    <td>证明光是横波；太阳镜竖直透振轴；3D 电影歪头重影</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="quiz-section" class="quiz-section" aria-labelledby="quiz-heading">
+            <h2 id="quiz-heading" class="section-heading">随堂概念与高考易错自测</h2>
+            <p class="section-desc">点击选项立即查看解析，并可一键跳转至上方对应情景实时验证。</p>
+            <div id="quiz-grid" class="quiz-grid"></div>
+          </section>
+        </div>
+      </details>
+
+      <!-- Unified 6-Lab Series Cross-Navigation Strip -->
+      <nav class="lab-hub-strip surface-panel" aria-label="物理交互实验室系列专题导航">
+        <span class="lab-hub-label">物理交互实验室 · 系列专题</span>
+        <div class="lab-hub-links lab-hub-links-4">
+          <a href="../index.html" class="lab-hub-card">
+            <span class="lab-hub-mark">ω</span>
+            <span class="lab-hub-copy">
+              <strong>专题一：简谐运动与机械波</strong>
+              <span>弹簧振子与单摆 · 机械波形成 · 双图辨析 · 叠加与驻波</span>
+            </span>
+          </a>
+          <a href="../interference-diffraction/index.html" class="lab-hub-card">
+            <span class="lab-hub-mark lab-hub-mark-teal">λ</span>
+            <span class="lab-hub-copy">
+              <strong>专题二：波的干涉与衍射</strong>
+              <span>双波源二维干涉 · 相干条件 · 单缝惠更斯衍射 · 障碍物与双缝综合</span>
+            </span>
+          </a>
+          <a href="../total-internal-reflection/index.html" class="lab-hub-card">
+            <span class="lab-hub-mark lab-hub-mark-amber">θc</span>
+            <span class="lab-hub-copy">
+              <strong>专题三：三维光学与全反射</strong>
+              <span>半圆玻璃砖实验 · 水下点光源透光圆 · 全反射棱镜 · 光导纤维</span>
+            </span>
+          </a>
+          <a href="../double-slit/index.html" class="lab-hub-card">
+            <span class="lab-hub-mark lab-hub-mark-cobalt">Δx</span>
+            <span class="lab-hub-copy">
+              <strong>专题四：杨氏双缝干涉</strong>
+              <span>光路与光程差 · 真实白光彩色条纹 · 螺旋测微器测波长 · 衍射包络与缺级</span>
+            </span>
+          </a>
+          <a href="../block-plank-conveyor/index.html" class="lab-hub-card">
+            <span class="lab-hub-mark lab-hub-mark-crimson">μ</span>
+            <span class="lab-hub-copy">
+              <strong>专题五：滑块木板与传送带</strong>
+              <span>滑块冲上木板 · 外力拉动临界与 a-F 图 · 水平传送带随动划痕 · 倾斜传送带拐点</span>
+            </span>
+          </a>
+          <a href="index.html" class="lab-hub-card is-current" aria-current="page">
+            <span class="lab-hub-mark lab-hub-mark-violet">φ</span>
+            <span class="lab-hub-copy">
+              <strong>专题六：光的衍射、薄膜干涉与偏振（当前）</strong>
+              <span>肥皂膜与增透膜 · 空气劈尖测平整度 · 泊松亮斑与光栅 · 偏振与生活应用</span>
+            </span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </main>
+
+  <!-- Classic Deferred Scripts (Offline Standalone Order) -->
+  <script defer src="../js/math-format.js"></script>
+  <script defer src="../js/canvas-utils.js"></script>
+  <script defer src="../js/lab-switcher.js"></script>
+  <script defer src="js/wo-physics.js"></script>
+  <script defer src="js/wo-math-format.js"></script>
+  <script defer src="js/wo-data.js"></script>
+  <script defer src="js/wo-views/film-view.js"></script>
+  <script defer src="js/wo-views/wedge-view.js"></script>
+  <script defer src="js/wo-views/diffraction-view.js"></script>
+  <script defer src="js/wo-views/polarization-view.js"></script>
+  <script defer src="js/wo-app.js"></script>
+</body>
+</html>
