@@ -198,18 +198,8 @@
       var ev = P.evalBoat(state.boat, state.t);
       var sample = P.sampleBoatPath(state.boat, 64);
 
-      drawPanelCard(
-        ctx,
-        layout.leftRect,
-        p.flowProfile === 'parabolic' ? '俯视河道 · 江心急流抛物线流速' : '俯视河道 · 匀流速小船渡河',
-        '河宽 d = ' + p.riverWidth.toFixed(0) + ' m · ' + meta.regimeLabel
-      );
-      drawPanelCard(
-        ctx,
-        layout.rightRect,
-        '速度矢量圆合成图',
-        '拖动蓝点改变船头方向'
-      );
+      drawPanelCard(ctx, layout.leftRect, p.flowProfile === 'parabolic' ? '俯视河道（江心急流）' : '俯视河道', '');
+      drawPanelCard(ctx, layout.rightRect, '速度矢量圆', '');
 
       /* ---- Left: River Arena ---- */
       var lr = layout.leftRect;
@@ -346,25 +336,14 @@
       ctx.textBaseline = 'bottom';
       ctx.fillText("正对岸 O'", toSX(0), bankTop - 25);
 
-      // Drift dimension bracket along top bank
+      // Drift qualitative label along top bank
       if (Math.abs(meta.xLand) > 4) {
         ctx.fillStyle = '#047857';
         ctx.font = '600 10.5px ' + FONT_UI;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('偏移 ' + (meta.xLand >= 0 ? '下游 ' : '上游 ') + Math.abs(meta.xLand).toFixed(1) + ' m', (toSX(0) + landSX) / 2, bankTop - 6);
+        ctx.fillText(meta.xLand >= 0 ? '下游漂移' : '上游漂移', (toSX(0) + landSX) / 2, bankTop - 6);
       }
-
-      // Water velocity label on river left
-      drawBadge(
-        ctx,
-        '水流 → v水' + (p.flowProfile === 'parabolic' ? '(中) = ' : ' = ') + p.vWater.toFixed(1) + ' m/s',
-        riverX + 86,
-        bankTop + 18,
-        'rgba(255,255,255,0.88)',
-        '#0369A1',
-        '#BAE6FD'
-      );
 
       // Velocity arrows attached to boat
       var vScale = Math.max(5.5, Math.min(8.5, 42 / Math.max(3, p.vBoat, p.vWater)));
@@ -382,17 +361,6 @@
       CU.drawArrow(ctx, boatSX, boatSY, rxEnd, ryEnd, { color: '#059669', lineWidth: 2.6, headLength: 9 });
 
       drawBoatHull(ctx, boatSX, boatSY, meta.thetaRad, 0.92);
-
-      // Legend bottom strip
-      drawBadge(
-        ctx,
-        '蓝：v船   浅蓝：v水   绿：v合（实际航迹）',
-        lr.x + lr.w / 2,
-        lr.y + lr.h - 17,
-        '#F8FAFC',
-        '#475569',
-        '#CBD5E1'
-      );
       ctx.restore();
 
       /* ---- Right: Interactive Speed Vector Circle ---- */
@@ -480,14 +448,16 @@
         var u2x = (originX - resTipX) / Math.max(1, rLen);
         var u2y = (originY - resTipY) / Math.max(1, rLen);
         drawRightAngle(ctx, resTipX, resTipY, u1x, u1y, u2x, u2y, 10, '#D97706');
-        drawBadge(ctx, '切线极值：v船 ⊥ v合', rr.x + rr.w / 2, rr.y + 44, '#FFFBEB', '#B45309', '#FCD34D');
+        drawBadge(ctx, 'v船 ⊥ v合 相切最短', rr.x + rr.w / 2, rr.y + 44, '#FFFBEB', '#B45309', '#FCD34D');
       } else if (meta.regime === 'perpendicular') {
         drawRightAngle(ctx, originX, originY, 1, 0, 0, -1, 10, '#059669');
-        drawBadge(ctx, '船速 > 水速：合速度⊥岸（斜边为 v船）', rr.x + rr.w / 2, rr.y + 44, '#ECFDF5', '#047857', '#A7F3D0');
+        drawBadge(ctx, '船速 > 水速 · 垂直正对岸', rr.x + rr.w / 2, rr.y + 44, '#ECFDF5', '#047857', '#A7F3D0');
       } else if (meta.regime === 'equal_edge') {
-        drawBadge(ctx, 'v船 = v水：无法垂直正对岸', rr.x + rr.w / 2, rr.y + 44, '#FEF2F2', '#B91C1C', '#FECACA');
+        drawBadge(ctx, '船速 = 水速 · 无法正对岸', rr.x + rr.w / 2, rr.y + 44, '#FEF2F2', '#B91C1C', '#FECACA');
+      } else if (meta.regime === 'minTime') {
+        drawBadge(ctx, '船头垂直河岸 · 最短时间', rr.x + rr.w / 2, rr.y + 44, '#ECFDF5', '#047857', '#A7F3D0');
       } else {
-        drawBadge(ctx, 'θ(上游) = ' + meta.headingDeg.toFixed(1) + '° · v⊥ = ' + meta.vby.toFixed(2) + ' m/s', rr.x + rr.w / 2, rr.y + 44, '#EFF6FF', '#1D4ED8', '#BFDBFE');
+        drawBadge(ctx, '自由转向', rr.x + rr.w / 2, rr.y + 44, '#EFF6FF', '#1D4ED8', '#BFDBFE');
       }
 
       // Origin & draggable handle at resTip
@@ -501,19 +471,6 @@
         haloColor: 'rgba(37,99,235,0.22)',
         haloPad: 6
       });
-
-      // Summary line at bottom of vector card
-      ctx.save();
-      ctx.fillStyle = '#475569';
-      ctx.font = '600 11px ' + FONT_UI;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(
-        '合速度 |v合| = ' + meta.vResUniform.toFixed(2) + ' m/s   ·   t = ' + meta.duration.toFixed(1) + ' s',
-        rr.x + rr.w / 2,
-        rr.y + rr.h - 22
-      );
-      ctx.restore();
       ctx.restore();
 
       lastGeo = {

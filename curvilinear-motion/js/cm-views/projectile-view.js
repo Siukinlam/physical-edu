@@ -128,12 +128,11 @@
       var leftW = Math.round(availW * 0.66);
       var rightW = availW - leftW;
       var fullH = H - pad * 2;
-      var rtH = Math.round((fullH - gap) * 0.66);
       return {
         compact: false,
         leftRect: { x: pad, y: pad, w: leftW, h: fullH },
-        rightTop: { x: pad + leftW + gap, y: pad, w: rightW, h: rtH },
-        rightBot: { x: pad + leftW + gap, y: pad + rtH + gap, w: rightW, h: fullH - gap - rtH }
+        rightTop: { x: pad + leftW + gap, y: pad, w: rightW, h: fullH },
+        rightBot: null
       };
     }
 
@@ -143,16 +142,16 @@
       var vyEnd = vyStart - P.G * meta.duration;
       var maxYUp = Math.max(2, vyStart + 2);
       var maxYDown = Math.max(4, -vyEnd + 2);
-      var padL = 24;
-      var padR = 32;
-      var topY = rect.y + 42;
-      var botY = rect.y + rect.h - 24;
+      var padL = 26;
+      var padR = 34;
+      var topY = rect.y + 46;
+      var botY = rect.y + rect.h - 32;
       var wAvail = Math.max(60, rect.w - padL - padR);
-      var hAvail = Math.max(70, botY - topY);
+      var hAvail = Math.max(80, botY - topY);
 
       var scale = Math.min(wAvail / Math.max(4, vx * 1.15), hAvail / (maxYUp + maxYDown));
-      var ox = rect.x + padL;
-      var oy = topY + maxYUp * scale;
+      var ox = rect.x + padL + Math.max(0, (wAvail - vx * scale) * 0.35);
+      var oy = topY + maxYUp * scale + Math.max(0, (hAvail - (maxYUp + maxYDown) * scale) * 0.35);
 
       // Vertical tip locus line (constant vx!)
       var xTip = ox + vx * scale;
@@ -174,7 +173,7 @@
         ctx.stroke();
         ctx.fillStyle = '#0284C7';
         ctx.beginPath();
-        ctx.arc(xTip, yTip, 2.8, 0, Math.PI * 2);
+        ctx.arc(xTip, yTip, 3.0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -182,63 +181,32 @@
       // Live velocity arrow
       var curVy = meta.mode === 'oblique' ? ev.vy : -ev.vyDown;
       var curTipY = oy - curVy * scale;
-      CU.drawArrow(ctx, ox, oy, xTip, oy, { color: '#059669', lineWidth: 1.8, headLength: 6 });
-      CU.drawArrow(ctx, ox, oy, xTip, curTipY, { color: '#2563EB', lineWidth: 2.5, headLength: 8 });
+      CU.drawArrow(ctx, ox, oy, xTip, oy, { color: '#059669', lineWidth: 1.9, headLength: 6 });
+      CU.drawArrow(ctx, ox, oy, xTip, curTipY, { color: '#2563EB', lineWidth: 2.6, headLength: 8 });
       // Δv downward arrow from v0 tip to current tip
       var y0Tip = oy - vyStart * scale;
       if (Math.abs(curTipY - y0Tip) > 8) {
-        CU.drawArrow(ctx, xTip + 4, y0Tip, xTip + 4, curTipY, { color: '#DC2626', lineWidth: 2.1, headLength: 7 });
+        CU.drawArrow(ctx, xTip + 5, y0Tip, xTip + 5, curTipY, { color: '#DC2626', lineWidth: 2.2, headLength: 7 });
         ctx.save();
         ctx.fillStyle = '#B91C1C';
-        ctx.font = '600 10px ' + FONT_UI;
+        ctx.font = '700 10.5px ' + FONT_UI;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Δv', xTip + 9, (y0Tip + curTipY) / 2);
+        ctx.fillText('Δv', xTip + 10, (y0Tip + curTipY) / 2);
         ctx.restore();
       }
 
       ctx.save();
       ctx.fillStyle = '#047857';
-      ctx.font = '600 10px ' + FONT_UI;
+      ctx.font = '600 10.5px ' + FONT_UI;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('vx 恒定 = ' + vx.toFixed(1), (ox + xTip) / 2, oy - 5);
-      ctx.fillStyle = '#475569';
+      ctx.fillText('vx 恒定', (ox + xTip) / 2, oy - 6);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '500 10.5px ' + FONT_UI;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('相等 Δt 内速度增量 Δv = gΔt 恒竖直向下', rect.x + rect.w / 2, rect.y + rect.h - 17);
-      ctx.restore();
-    }
-
-    function drawSummaryBox(ctx, rect, meta, ev) {
-      ctx.save();
-      ctx.font = '600 11px ' + FONT_UI;
-      ctx.fillStyle = '#334155';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      var x = rect.x + 14;
-      var y = rect.y + 34;
-      var lines = [];
-      if (meta.mode === 'flat') {
-        lines.push('总飞行时间 T = √(2h/g) = ' + meta.duration.toFixed(2) + ' s');
-        lines.push('速度偏角 tanα = ' + ev.tanAlpha.toFixed(2) + '（= 2 × ' + ev.tanTheta.toFixed(2) + '）');
-        lines.push('反向延长交点 x = ' + ev.midpointX.toFixed(2) + ' m（总水平 ' + ev.x.toFixed(2) + ' m）');
-      } else if (meta.mode === 'incline' && meta.inclineType === 'landOnIncline') {
-        lines.push('落点时间 T = 2v₀tanβ/g = ' + meta.duration.toFixed(2) + ' s');
-        lines.push('最远点时刻 T/2 = ' + meta.tMaxDist.toFixed(2) + ' s（v ∥ 斜面）');
-        lines.push('落点偏角 α = ' + meta.alphaLandDeg.toFixed(1) + '°（与 v₀ 无关！）');
-      } else if (meta.mode === 'incline') {
-        lines.push('正撞时间 t = v₀/(g·tanβ) = ' + meta.duration.toFixed(2) + ' s');
-        lines.push('撞击竖直分速 vy = ' + meta.vyLand.toFixed(2) + ' m/s');
-        lines.push('撞击合速度 v = v₀/sinβ = ' + meta.vLand.toFixed(2) + ' m/s');
-      } else {
-        lines.push('最高点时刻 t = ' + meta.tApex.toFixed(2) + ' s，最大高度 ' + meta.hMax.toFixed(2) + ' m');
-        lines.push('射程 R = ' + meta.range.toFixed(2) + ' m（互补角 ' + meta.compDeg.toFixed(0) + '° 同射程）');
-        lines.push('重力与速度夹角：' + ev.gravAngleDeg.toFixed(0) + '° · ' + ev.trendLabel);
-      }
-      lines.forEach(function (line, idx) {
-        ctx.fillText(line, x, y + idx * 21);
-      });
+      ctx.fillText('相等 Δt 内 Δv 恒竖直向下', rect.x + rect.w / 2, rect.y + rect.h - 20);
       ctx.restore();
     }
 
@@ -265,15 +233,12 @@
       var ev = P.evalProjectile(state.projectile, state.t);
 
       var modeTitles = {
-        flat: '平抛运动 · 等时分运动与中点推论',
-        incline: meta.inclineType === 'hitPerpendicular' ? '斜面平抛 · 垂直撞击斜面（90° 正撞）' : '斜面平抛 · 顺斜面落点与最远点',
-        oblique: '斜抛运动 · 匀变速曲线与互补角同射程'
+        flat: '平抛运动',
+        incline: meta.inclineType === 'hitPerpendicular' ? '垂直撞斜面' : '顺斜面平抛',
+        oblique: '斜抛运动'
       };
-      drawPanelCard(ctx, layout.leftRect, modeTitles[meta.mode], 'g = ' + P.G + ' m/s²');
-      drawPanelCard(ctx, layout.rightTop, '速度矢量三角形 Δv = gΔt', '水平 vx 恒定');
-      if (layout.rightBot) {
-        drawPanelCard(ctx, layout.rightBot, '核心推论与实时校验', '');
-      }
+      drawPanelCard(ctx, layout.leftRect, modeTitles[meta.mode], '');
+      drawPanelCard(ctx, layout.rightTop, '速度矢量三角形 Δv = gΔt', '');
 
       /* ---- Left Trajectory Arena ---- */
       var lr = layout.leftRect;
@@ -317,10 +282,10 @@
 
       // Axis labels
       ctx.fillStyle = '#64748B';
-      ctx.font = '500 10px ' + FONT_UI;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'top';
-      ctx.fillText('x = ' + (maxXWorld / 1.08).toFixed(0) + ' m', ox + maxXWorld * scale, groundY + 5);
+      ctx.font = 'italic 700 11px ' + FONT_MATH;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('x', ox + maxXWorld * scale + 6, groundY);
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText('y', ox - 8, groundY - maxYWorld * scale + 6);
@@ -356,7 +321,7 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Compare trajectory at 0.72 * v0 launched from the EXACT SAME top of incline (0, meta.yStart)
+        // Compare trajectory at slower v0 launched from the EXACT SAME top of incline (0, meta.yStart)
         if (p.showCompareAngle) {
           var compParams = Object.assign({}, p, { v0: p.v0 * 0.72 });
           var compSample = P.sampleProjectilePath(compParams, 48);
@@ -367,7 +332,7 @@
           var ecY = toSY(meta.yStart - endC.yDrop);
           var ecLen = 40;
           CU.drawParticle(ctx, ecX, ecY, { radius: 4, fill: '#FFFFFF', stroke: '#7C3AED', strokeWidth: 1.8 });
-          CU.drawArrow(ctx, ecX, ecY, ecX + (endC.vx / endC.speed) * ecLen, ecY + (endC.vyDown / endC.speed) * ecLen, { color: '#7C3AED', lineWidth: 2.2, headLength: 8, label: '0.72v₀', labelPos: 'end', labelSide: 'right', labelOffset: 10 });
+          CU.drawArrow(ctx, ecX, ecY, ecX + (endC.vx / endC.speed) * ecLen, ecY + (endC.vyDown / endC.speed) * ecLen, { color: '#7C3AED', lineWidth: 2.2, headLength: 8, label: '较慢初速', labelPos: 'end', labelSide: 'right', labelOffset: 10 });
         }
 
         // Max distance marker at t = T/2 (velocity parallel to incline!)
@@ -419,7 +384,7 @@
         ctx.font = '600 10px ' + FONT_UI;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('互补角 ' + meta.compDeg.toFixed(0) + '°（同射程）', toSX(apexC.x), toSY(apexC.yAlt) - 5);
+        ctx.fillText('互补角同射程', toSX(apexC.x), toSY(apexC.yAlt) - 5);
       }
 
       // Predicted full arc
@@ -499,23 +464,10 @@
         haloColor: 'rgba(15,23,42,0.16)',
         haloPad: 6
       });
-
-      drawBadge(
-        ctx,
-        '蓝：合速度 v   绿：实际轨迹   ' + (meta.mode === 'flat' ? '橙：中点延长线' : meta.mode === 'oblique' ? '红：重力 G' : meta.inclineType === 'hitPerpendicular' ? '红：90° 正撞标记' : '紫：不同初速对比'),
-        lr.x + lr.w / 2,
-        lr.y + lr.h - 17,
-        '#F8FAFC',
-        '#475569',
-        '#CBD5E1'
-      );
       ctx.restore();
 
-      /* ---- Right Δv vector triangle + summary ---- */
+      /* ---- Right Δv vector triangle (full height) ---- */
       drawDeltaVTriangle(ctx, layout.rightTop, meta, ev, P, CU);
-      if (layout.rightBot) {
-        drawSummaryBox(ctx, layout.rightBot, meta, ev);
-      }
     }
 
     return Object.freeze({

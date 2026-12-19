@@ -169,14 +169,14 @@
       maxV = Math.max(3, Math.ceil(maxV * 1.15));
 
       var plot = {
-        x: rect.x + 42,
-        y: rect.y + 38,
-        w: rect.w - 56,
+        x: rect.x + 28,
+        y: rect.y + 40,
+        w: rect.w - 48,
         h: rect.h - 68
       };
       if (plot.w < 40 || plot.h < 40) return;
 
-      CU.drawGrid(ctx, plot, 4, 4, { color: '#F1F5F9', lineWidth: 1 });
+      CU.drawGrid(ctx, plot, 4, 3, { color: '#F1F5F9', lineWidth: 1 });
       ctx.save();
       ctx.strokeStyle = '#94A3B8';
       ctx.lineWidth = 1.2;
@@ -186,26 +186,19 @@
       ctx.lineTo(plot.x + plot.w, plot.y + plot.h);
       ctx.stroke();
 
-      ctx.fillStyle = '#64748B';
-      ctx.font = '500 10px ' + FONT_UI;
+      ctx.fillStyle = '#475569';
+      ctx.font = 'italic 700 11px ' + FONT_MATH;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      for (var yi = 0; yi <= 2; yi += 1) {
-        var vVal = (yi / 2) * maxV;
-        ctx.fillText(vVal.toFixed(yi === 0 ? 0 : 1), plot.x - 6, plot.y + plot.h - (yi / 2) * plot.h);
-      }
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      [meta.minDeg, Math.round((meta.minDeg + meta.maxDeg) / 2), meta.maxDeg].forEach(function (deg) {
-        var xT = plot.x + ((deg - meta.minDeg) / (meta.maxDeg - meta.minDeg)) * plot.w;
-        ctx.fillText(deg + '°', xT, plot.y + plot.h + 6);
-      });
-      ctx.fillStyle = '#475569';
-      ctx.font = '600 10.5px ' + FONT_UI;
+      ctx.fillText('v', plot.x - 8, plot.y + 4);
       ctx.textAlign = 'left';
-      ctx.fillText('速度 (m/s)', plot.x + 4, plot.y - 16);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(meta.scenario === 'carLift' ? 'α' : 'θ', plot.x + plot.w + 6, plot.y + plot.h);
+      ctx.font = '600 10.5px ' + FONT_UI;
+      ctx.fillStyle = '#64748B';
       ctx.textAlign = 'right';
-      ctx.fillText(meta.scenario === 'carLift' ? '夹角 α（右移减小）' : meta.scenario === 'pullBoat' ? '夹角 θ（靠岸增大）' : '夹角 θ（下滑减小）', plot.x + plot.w, plot.y + plot.h + 20);
+      ctx.textBaseline = 'top';
+      ctx.fillText(meta.scenario === 'carLift' ? '右移 α 减小 · 加速' : meta.scenario === 'pullBoat' ? '靠岸 θ 增大 · 加速' : '下滑 θ 减小 · 加速', plot.x + plot.w, plot.y + plot.h + 8);
       ctx.restore();
 
       // Reference drive speed line
@@ -231,34 +224,24 @@
       var oy = plot.y + plot.h - (Math.min(maxV, ev.vObj) / maxV) * plot.h;
       CU.drawDashedGuide(ctx, ox, oy, ox, plot.y + plot.h, { color: '#059669', dash: [3, 3] });
       CU.drawParticle(ctx, ox, oy, { radius: 5.5, fill: '#059669', stroke: '#FFFFFF', strokeWidth: 2, halo: true, haloColor: 'rgba(5,150,105,0.2)', haloPad: 6 });
-
-      drawBadge(
-        ctx,
-        ev.formulaStr + ' = ' + ev.vObj.toFixed(2) + ' m/s',
-        plot.x + plot.w / 2,
-        plot.y + 12,
-        '#EFF6FF',
-        '#1D4ED8',
-        '#BFDBFE'
-      );
     }
 
     function drawEqualityBar(ctx, rect, ev) {
-      var barMaxW = Math.max(60, rect.w - 118);
+      var barMaxW = Math.max(60, rect.w - 110);
       var maxSpd = Math.max(3, ev.vDrive * 1.15, ev.vObj * 1.1);
-      var parW = Math.max(6, (ev.vPar / maxSpd) * barMaxW);
-      var objW = Math.max(6, (ev.vObj / maxSpd) * barMaxW);
-      var x0 = rect.x + 86;
-      var y1 = rect.y + 42;
-      var y2 = rect.y + 72;
+      var parW = Math.max(8, (ev.vPar / maxSpd) * barMaxW);
+      var objW = Math.max(8, (ev.vObj / maxSpd) * barMaxW);
+      var x0 = rect.x + 88;
+      var y1 = rect.y + 44;
+      var y2 = rect.y + 74;
 
       ctx.save();
       ctx.font = '600 11px ' + FONT_UI;
       ctx.fillStyle = '#047857';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText('端 1 沿绳 v∥', x0 - 10, y1 + 7);
-      ctx.fillText('端 2 沿绳 v∥', x0 - 10, y2 + 7);
+      ctx.fillText('端 1 沿轴 v∥', x0 - 10, y1 + 7);
+      ctx.fillText('端 2 沿轴 v∥', x0 - 10, y2 + 7);
 
       roundedRect(ctx, x0, y1, parW, 14, 4);
       ctx.fillStyle = '#10B981';
@@ -267,22 +250,14 @@
       ctx.fillStyle = '#059669';
       ctx.fill();
 
-      ctx.fillStyle = '#0F172A';
-      ctx.textAlign = 'left';
-      ctx.fillText(ev.vPar.toFixed(2) + ' m/s', x0 + parW + 8, y1 + 7);
-      ctx.fillText(ev.vPar.toFixed(2) + ' m/s', x0 + parW + 8, y2 + 7);
-
       if (rect.h > 112) {
-        var y3 = rect.y + 100;
+        var y3 = rect.y + 104;
         ctx.fillStyle = '#1D4ED8';
         ctx.textAlign = 'right';
         ctx.fillText('实际合速 v', x0 - 10, y3 + 7);
         roundedRect(ctx, x0, y3, Math.min(barMaxW, objW), 14, 4);
         ctx.fillStyle = '#2563EB';
         ctx.fill();
-        ctx.fillStyle = '#1D4ED8';
-        ctx.textAlign = 'left';
-        ctx.fillText(ev.vObj.toFixed(2) + ' m/s', x0 + Math.min(barMaxW, objW) + 8, y3 + 7);
       }
       ctx.restore();
     }
@@ -310,14 +285,14 @@
       var curveData = P.sampleConstraintCurve(state.constraint, 60);
 
       var titles = {
-        pullBoat: '岸边定滑轮拉小船（例 4 模型）',
-        carLift: '汽车跨滑轮拉重物上升（练 3 模型）',
-        slidingRod: '墙角细杆 AB 下滑（作 3 模型）'
+        pullBoat: '岸边拉小船',
+        carLift: '汽车吊重物',
+        slidingRod: '墙角下滑杆'
       };
-      drawPanelCard(ctx, layout.leftRect, titles[p.scenario], '拖动运动物体可任意调节夹角');
-      drawPanelCard(ctx, layout.rightTop, '被带动端速度随夹角变化', ev.stateLabel);
+      drawPanelCard(ctx, layout.leftRect, titles[p.scenario], '');
+      drawPanelCard(ctx, layout.rightTop, '速度变化趋势', '');
       if (layout.rightBot) {
-        drawPanelCard(ctx, layout.rightBot, '绳 / 杆两端沿轴分量严格相等', 'v₁∥ = v₂∥');
+        drawPanelCard(ctx, layout.rightBot, '沿轴分速度对比', '');
       }
 
       var lr = layout.leftRect;
@@ -384,10 +359,10 @@
         ctx.arc(boatX, boatY - 8, 30, Math.PI, Math.PI + angRad, false);
         ctx.stroke();
         ctx.fillStyle = '#B45309';
-        ctx.font = '700 11px ' + FONT_UI;
+        ctx.font = 'italic 700 12px ' + FONT_MATH;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('θ = ' + ev.angleDeg.toFixed(1) + '°', boatX - 33, boatY - 12);
+        ctx.fillText('θ', boatX - 34, boatY - 12);
 
         // Enlarged Orthogonal Decomposition at boat (actual v_boat is horizontal LEFT = hypotenuse!)
         var vScale = Math.min(26, 86 / Math.max(2, ev.vObj));
@@ -420,7 +395,7 @@
           // Student mistake: treating v_rope = v0 as hypotenuse -> horizontal = v0 cosθ (WRONG!)
           var wrongX = ox - parLen * Math.cos(angRad);
           CU.drawDashedGuide(ctx, pxPar, pyPar, wrongX, oy, { color: '#DC2626', dash: [4, 3], lineWidth: 1.8 });
-          drawBadge(ctx, '✗ 错把 v₀ 当斜边 (v₀cosθ < v₀)', lr.x + lr.w - 118, lr.y + 52, '#FEF2F2', '#B91C1C', '#FECACA');
+          drawBadge(ctx, '✗ 错把 v₀ 当斜边', lr.x + lr.w - 86, lr.y + 52, '#FEF2F2', '#B91C1C', '#FECACA');
         }
 
         handlePos = { x: boatX, y: boatY - 6, pulleyX: pulleyX, pulleyY: pulleyY };
@@ -484,7 +459,7 @@
         ctx.textBaseline = 'middle';
         ctx.fillText('A', pulX - 36, blockY + 14);
         CU.drawArrow(ctx, pulX - 64, blockY + 24, pulX - 64, Math.max(pulY + 16, blockY - ev.vObj * 10), { color: '#059669', lineWidth: 2.2, headLength: 7 });
-        drawBadge(ctx, '超重 T/mg=' + ev.tensionRatio.toFixed(2), pulX - 36, blockY + 42, '#FEF2F2', '#B91C1C', '#FECACA');
+        drawBadge(ctx, '超重', pulX - 36, blockY + 42, '#FEF2F2', '#B91C1C', '#FECACA');
 
         // Car body
         roundedRect(ctx, carX - 24, carY - 12, 48, 22, 6);
@@ -507,10 +482,10 @@
         ctx.arc(carX - 18, carY, 28, Math.PI, Math.PI + aRad, false);
         ctx.stroke();
         ctx.fillStyle = '#B45309';
-        ctx.font = '700 11px ' + FONT_UI;
+        ctx.font = 'italic 700 12px ' + FONT_MATH;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('α=' + ev.angleDeg.toFixed(1) + '°', carX - 50, carY - 8);
+        ctx.fillText('α', carX - 49, carY - 8);
 
         // Decomposition at car (v_car rightward is actual hypotenuse!)
         var vSc = Math.min(20, 82 / Math.max(2, ev.vDrive));
@@ -577,10 +552,10 @@
         ctx.arc(xBS, floorY - 2, 28, Math.PI, Math.PI + ev.angleRad, false);
         ctx.stroke();
         ctx.fillStyle = '#B45309';
-        ctx.font = '700 11px ' + FONT_UI;
+        ctx.font = 'italic 700 12px ' + FONT_MATH;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('θ=' + ev.angleDeg.toFixed(1) + '°', xBS - 32, floorY - 6);
+        ctx.fillText('θ', xBS - 33, floorY - 6);
 
         // Velocity decompositions along rod direction (from A to B)
         var ruxR = Math.cos(ev.angleRad);
@@ -603,17 +578,6 @@
         dragMinX = cornerX + meta.H * Math.cos(meta.maxDeg * Math.PI / 180) * scale;
         dragMaxX = cornerX + meta.H * Math.cos(meta.minDeg * Math.PI / 180) * scale;
       }
-
-      // Legend pill at bottom
-      drawBadge(
-        ctx,
-        '黑：实际合速度（斜边）   绿：沿绳/杆相等分量 v∥   橙：垂直分量 v⊥',
-        lr.x + lr.w / 2,
-        lr.y + lr.h - 17,
-        '#F8FAFC',
-        '#475569',
-        '#CBD5E1'
-      );
       ctx.restore();
 
       drawSpeedAngleCurve(ctx, layout.rightTop, curveData, ev, CU);

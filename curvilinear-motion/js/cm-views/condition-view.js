@@ -178,14 +178,14 @@
       }
       maxV = Math.max(2, Math.ceil(maxV * 1.22));
       var plot = {
-        x: rect.x + 42,
-        y: rect.y + 36,
-        w: rect.w - 58,
+        x: rect.x + 28,
+        y: rect.y + 38,
+        w: rect.w - 46,
         h: rect.h - 62
       };
       if (plot.w < 40 || plot.h < 36) return;
 
-      CU.drawGrid(ctx, plot, 4, 4, { color: '#F1F5F9', lineWidth: 1 });
+      CU.drawGrid(ctx, plot, 4, 3, { color: '#F1F5F9', lineWidth: 1 });
       // Axes
       ctx.save();
       ctx.strokeStyle = '#94A3B8';
@@ -196,28 +196,14 @@
       ctx.lineTo(plot.x + plot.w, plot.y + plot.h);
       ctx.stroke();
 
-      // Y ticks
-      ctx.fillStyle = '#64748B';
-      ctx.font = '500 10px ' + FONT_UI;
+      ctx.fillStyle = '#475569';
+      ctx.font = 'italic 700 11px ' + FONT_MATH;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      for (var yi = 0; yi <= 2; yi += 1) {
-        var vVal = (yi / 2) * maxV;
-        var yy = plot.y + plot.h - (yi / 2) * plot.h;
-        ctx.fillText(vVal.toFixed(yi === 0 ? 0 : 1), plot.x - 6, yy);
-      }
-      // X ticks
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      for (var xi = 0; xi <= 2; xi += 1) {
-        var tVal = (xi / 2) * meta.duration;
-        var xx = plot.x + (xi / 2) * plot.w;
-        ctx.fillText(tVal.toFixed(1) + 's', xx, plot.y + plot.h + 6);
-      }
-      ctx.fillStyle = '#475569';
-      ctx.font = '600 10.5px ' + FONT_UI;
+      ctx.fillText('v', plot.x - 8, plot.y + 4);
       ctx.textAlign = 'left';
-      ctx.fillText('v (m/s)', plot.x + 4, plot.y - 14);
+      ctx.textBaseline = 'middle';
+      ctx.fillText('t', plot.x + plot.w + 6, plot.y + plot.h);
       ctx.restore();
 
       var curvePts = [];
@@ -228,8 +214,8 @@
       }
       CU.drawCurve(ctx, curvePts, {
         color: '#2563EB',
-        lineWidth: 2.2,
-        fillColor: 'rgba(37, 99, 235, 0.14)',
+        lineWidth: 2.3,
+        fillColor: 'rgba(37, 99, 235, 0.12)',
         fillBaselineY: plot.y + plot.h
       });
 
@@ -240,15 +226,15 @@
         var my = plot.y + plot.h - (evMin.speed / maxV) * plot.h;
         CU.drawDashedGuide(ctx, mx, plot.y, mx, plot.y + plot.h, { color: '#D97706', dash: [4, 4], lineWidth: 1.2 });
         CU.drawParticle(ctx, mx, my, { radius: 4.5, fill: '#FFFFFF', stroke: '#D97706', strokeWidth: 2 });
-        var labelY = Math.max(plot.y + 12, my - 16);
-        drawBadge(ctx, '最小速率 ' + evMin.speed.toFixed(1), Math.max(plot.x + 44, Math.min(plot.x + plot.w - 44, mx)), labelY, '#FFFBEB', '#B45309', '#FCD34D');
+        var labelY = Math.max(plot.y + 12, my - 18);
+        drawBadge(ctx, '最小速率点', Math.max(plot.x + 38, Math.min(plot.x + plot.w - 38, mx)), labelY, '#FFFBEB', '#B45309', '#FCD34D');
       }
 
       // Current marker
       var curX = plot.x + (ev.t / meta.duration) * plot.w;
       var curY = plot.y + plot.h - (ev.speed / maxV) * plot.h;
       CU.drawDashedGuide(ctx, curX, curY, curX, plot.y + plot.h, { color: '#059669', dash: [3, 3], lineWidth: 1.1 });
-      CU.drawParticle(ctx, curX, curY, { radius: 5.2, fill: '#059669', stroke: '#FFFFFF', strokeWidth: 2, halo: true, haloColor: 'rgba(5,150,105,0.22)', haloPad: 6 });
+      CU.drawParticle(ctx, curX, curY, { radius: 5.5, fill: '#059669', stroke: '#FFFFFF', strokeWidth: 2, halo: true, haloColor: 'rgba(5,150,105,0.22)', haloPad: 6 });
     }
 
     function drawInsetDecomposition(ctx, rect, ev, CU) {
@@ -327,17 +313,11 @@
       ctx.arc(cx, cy, arcR, 0, angF, false);
       ctx.stroke();
       ctx.fillStyle = '#334155';
-      ctx.font = '600 10.5px ' + FONT_UI;
+      ctx.font = 'italic 700 11.5px ' + FONT_MATH;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText('θ = ' + ev.thetaDeg.toFixed(0) + '°', cx + Math.cos(angF / 2) * (arcR + 10) - 4, cy + Math.sin(angF / 2) * (arcR + 10));
+      ctx.fillText('θ', cx + Math.cos(angF / 2) * (arcR + 10) - 3, cy + Math.sin(angF / 2) * (arcR + 10));
       ctx.restore();
-
-      // Rule badge at bottom
-      var bg = ev.speedTrend === 'accelerating' ? '#ECFDF5' : ev.speedTrend === 'decelerating' ? '#FEF2F2' : '#FFFBEB';
-      var fg = ev.speedTrend === 'accelerating' ? '#047857' : ev.speedTrend === 'decelerating' ? '#B91C1C' : '#B45309';
-      var bd = ev.speedTrend === 'accelerating' ? '#A7F3D0' : ev.speedTrend === 'decelerating' ? '#FECACA' : '#FDE68A';
-      drawBadge(ctx, ev.trendLabel, rect.x + rect.w / 2, rect.y + rect.h - 20, bg, fg, bd);
     }
 
     function render(canvas, state, options) {
@@ -366,15 +346,15 @@
         ctx,
         layout.leftRect,
         meta.mode === 'centripetal'
-          ? '匀速圆周运动 · 向心力始终垂直速度'
+          ? '匀速圆周 · 向心力'
           : meta.mode === 'composition'
-            ? '二维运动合成 · 分运动与合轨迹'
-            : '恒力曲线运动 · 切线速度与凹侧合力',
-        meta.mode === 'constantForce' ? '拖动红色 F 箭头末端可改初夹角' : meta.motionLabel
+            ? '二维运动合成'
+            : '恒力曲线 · 切线速度与凹侧合力',
+        ''
       );
-      drawPanelCard(ctx, layout.rightTop, '速率–时间曲线 v(t)', meta.tMinSpeed !== null ? '先减后增极值点' : '实时速率追踪');
+      drawPanelCard(ctx, layout.rightTop, '速率变化示意 (v-t)', '');
       if (layout.rightBot) {
-        drawPanelCard(ctx, layout.rightBot, '随体正交分解（Fτ 改快慢 · Fn 改方向）', '凹侧判据');
+        drawPanelCard(ctx, layout.rightBot, '随体正交分解', '');
       }
 
       /* ---- Left Arena ---- */
@@ -579,31 +559,6 @@
         haloColor: 'rgba(15,23,42,0.16)',
         haloPad: 7
       });
-
-      // Motion status pill inside top-right corner of left arena
-      var badgeBg = ev.speedTrend === 'accelerating' ? '#ECFDF5' : ev.speedTrend === 'decelerating' ? '#FEF2F2' : '#FFFBEB';
-      var badgeFg = ev.speedTrend === 'accelerating' ? '#047857' : ev.speedTrend === 'decelerating' ? '#B91C1C' : '#B45309';
-      var badgeBd = ev.speedTrend === 'accelerating' ? '#A7F3D0' : ev.speedTrend === 'decelerating' ? '#FECACA' : '#FDE68A';
-      drawBadge(
-        ctx,
-        'θ = ' + ev.thetaDeg.toFixed(0) + '° · ' + ev.trendLabel,
-        layout.leftRect.x + layout.leftRect.w - 92,
-        layout.leftRect.y + 44,
-        badgeBg,
-        badgeFg,
-        badgeBd
-      );
-
-      // Legend pill at bottom-left
-      drawBadge(
-        ctx,
-        '蓝：速度 v   红：合力 F   绿：Fτ   橙：Fn',
-        layout.leftRect.x + 126,
-        layout.leftRect.y + layout.leftRect.h - 18,
-        'rgba(248,250,252,0.92)',
-        '#475569',
-        '#CBD5E1'
-      );
 
       ctx.restore();
 

@@ -7,6 +7,80 @@
   <meta name="description" content="高中物理必修二《曲线运动与平抛实验》交互可视化实验室：曲线运动条件与凹侧合力、小船渡河极值与速度矢量圆、绳杆关联速度分解、平抛中点推论与斜面模型。">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .cm-stage {
+      --canvas-h: clamp(410px, 55vh, 540px);
+    }
+    @media (max-width: 760px) {
+      .cm-stage {
+        --canvas-h: 420px;
+      }
+    }
+    .cm-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--hairline);
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+    .cm-status-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.85;
+    }
+    .cm-status-pill.is-emerald {
+      background: #ECFDF5;
+      color: #047857;
+      border-color: #A7F3D0;
+    }
+    .cm-status-pill.is-amber {
+      background: #FFFBEB;
+      color: #B45309;
+      border-color: #FDE68A;
+    }
+    .cm-status-pill.is-crimson {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-color: #FECACA;
+    }
+    .cm-status-pill.is-blue {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-color: #BFDBFE;
+    }
+    .cm-timeline-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 110px;
+      max-width: 260px;
+    }
+    .cm-timeline-wrap input[type="range"] {
+      width: 100%;
+    }
+    @media (max-width: 640px) {
+      .stage-title-row {
+        flex-wrap: wrap;
+      }
+      .cm-timeline-wrap {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: none;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -143,15 +217,15 @@
   <main class="app-shell">
     <div class="workspace-grid">
       <!-- Left Stage Column -->
-      <section class="stage-column surface-panel" aria-label="曲线运动与平抛交互演示舞台">
+      <section class="stage-column surface-panel cm-stage" aria-label="曲线运动与平抛交互演示舞台">
         <div class="stage-header">
           <div class="stage-title-row">
             <div class="stage-heading-copy">
-              <h1 id="module-title" class="module-title">曲线运动条件：切线速度、凹侧合力与夹角判速率</h1>
-              <p id="module-subtitle" class="module-subtitle">拖动红色合力箭头末端改变初夹角，直观验证“轨迹夹在 v₀ 与 F 之间、合力指向凹侧、锐角加速钝角减速”</p>
+              <h1 id="module-title" class="module-title">曲线运动条件：切线速度与凹侧合力</h1>
+              <p id="module-subtitle" class="module-subtitle">拖动红色合力箭头末端，直观感受锐角加速、钝角减速与凹侧弯曲</p>
             </div>
+            <span id="status-pill" class="cm-status-pill is-emerald" role="status" data-testid="status-pill">锐角 · 速率增大</span>
           </div>
-          <div id="live-formula" class="live-formula-strip" aria-live="off" data-testid="live-formula"></div>
         </div>
 
         <div class="stage-viewport">
@@ -180,7 +254,7 @@
           </section>
         </div>
 
-        <!-- Global Transport Bar -->
+        <!-- Streamlined Transport Bar -->
         <div class="transport-bar" role="region" aria-label="播放控制栏">
           <div class="transport-group transport-primary-group">
             <button type="button" id="btn-play-pause" class="btn btn-primary" aria-pressed="false" data-testid="btn-play-pause">播放</button>
@@ -191,107 +265,16 @@
             <button type="button" id="btn-reset" class="btn btn-ghost" title="重置当前模块（R）" data-testid="btn-reset">重置</button>
           </div>
 
-          <div class="transport-group" role="group" aria-label="关键进度跳转">
-            <span class="transport-label">进度</span>
-            <div class="chip-track">
-              <button type="button" class="btn btn-chip jump-btn" data-jump="0">0%</button>
-              <button type="button" class="btn btn-chip jump-btn" data-jump="0.25">25%</button>
-              <button type="button" class="btn btn-chip jump-btn" data-jump="0.5">50%</button>
-              <button type="button" class="btn btn-chip jump-btn" data-jump="0.75">75%</button>
-              <button type="button" class="btn btn-chip jump-btn" data-jump="1">100%</button>
-            </div>
+          <div class="cm-timeline-wrap">
+            <input type="range" id="slider-timeline" min="0" max="1000" step="1" value="420" aria-label="演示进度" data-testid="slider-timeline">
           </div>
 
           <div class="transport-group" role="group" aria-label="播放倍速">
             <span class="transport-label">倍速</span>
             <div class="chip-track">
-              <button type="button" class="btn btn-chip speed-btn" data-speed="0.25" aria-pressed="false">0.25×</button>
               <button type="button" class="btn btn-chip speed-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
               <button type="button" class="btn btn-chip speed-btn is-active" data-speed="1" aria-pressed="true">1×</button>
               <button type="button" class="btn btn-chip speed-btn" data-speed="1.5" aria-pressed="false">1.5×</button>
-            </div>
-          </div>
-
-          <div id="readout-time" class="time-readout" data-testid="readout-time">
-            <span class="math-inline"><span class="var">t</span> <span class="op">=</span> <span class="num">0.00</span> <span class="unit">s</span></span>
-          </div>
-        </div>
-
-        <!-- Unified Live Telemetry Ribbon -->
-        <div class="telemetry-bar" role="region" aria-label="实时物理量读数">
-          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="condition">
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>瞬时速率 <span class="var">v</span></span>
-              <span id="ro-cond-v" class="telemetry-value">6.00 m/s</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-emerald"></span>夹角 θ(<span class="var">F</span>,<span class="var">v</span>)</span>
-              <span id="ro-cond-theta" class="telemetry-value">120.0°</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>切向 / 法向分力</span>
-              <span id="ro-cond-ftfn" class="telemetry-value">-2.0 / 3.5 N</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-crimson"></span>速率变化判据</span>
-              <span id="ro-cond-state" class="telemetry-value">钝角 · 速率减小</span>
-            </div>
-          </div>
-
-          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="boat" hidden>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-emerald"></span>渡河总时间 <span class="var">t</span></span>
-              <span id="ro-boat-t" class="telemetry-value">24.0 s</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>合速度 |<span class="var">v</span><sub class="sub-zh">合</sub>|</span>
-              <span id="ro-boat-v" class="telemetry-value">5.83 m/s</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>岸边偏移 <span class="var">x</span></span>
-              <span id="ro-boat-x" class="telemetry-value">下游 72.0 m</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-teal"></span>总位移 <span class="var">s</span></span>
-              <span id="ro-boat-s" class="telemetry-value">139.9 m</span>
-            </div>
-          </div>
-
-          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="constraint" hidden>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>当前夹角</span>
-              <span id="ro-cons-ang" class="telemetry-value">37.0°</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-emerald"></span>沿绳/杆分速 <span class="var">v</span><sub>∥</sub></span>
-              <span id="ro-cons-par" class="telemetry-value">2.40 m/s</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>被带动端速度</span>
-              <span id="ro-cons-obj" class="telemetry-value">3.00 m/s</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-crimson"></span>加速度 / 状态</span>
-              <span id="ro-cons-state" class="telemetry-value">0.41 m/s²</span>
-            </div>
-          </div>
-
-          <div class="telemetry-group telemetry-ribbon telemetry-id-4" data-module="projectile" hidden>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-emerald"></span>水平位置 <span class="var">x</span></span>
-              <span id="ro-proj-x" class="telemetry-value">0.00 m</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-amber"></span>下落 / 高度 <span class="var">y</span></span>
-              <span id="ro-proj-y" class="telemetry-value">0.00 m</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-cobalt"></span>合速度 <span class="var">v</span></span>
-              <span id="ro-proj-v" class="telemetry-value">10.00 m/s</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label"><span class="sem-dot dot-crimson"></span>关键几何 / 推论</span>
-              <span id="ro-proj-note" class="telemetry-value">tanα = 2tanθ</span>
             </div>
           </div>
         </div>
@@ -300,7 +283,7 @@
       <!-- Cohesive Right Inspector Rail -->
       <aside id="control-rail" class="control-rail surface-panel" aria-label="参数设置与情景预设">
         <div class="drawer-header">
-          <span class="drawer-title">曲线运动参数与情景控制</span>
+          <span class="drawer-title">情景切换与控制</span>
           <button type="button" id="btn-drawer-close" class="btn btn-icon-close" aria-label="收起控制面板">
             <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <line x1="4" y1="4" x2="12" y2="12"></line>
@@ -332,14 +315,14 @@
                 <div class="slider-row">
                   <div class="slider-head">
                     <label for="slider-cond-v0">初速度 <span class="var">v</span><sub>0</sub></label>
-                    <output id="val-cond-v0" class="slider-output">6.0 m/s</output>
+                    <output id="val-cond-v0" class="slider-output">6 m/s</output>
                   </div>
                   <input type="range" id="slider-cond-v0" min="2" max="12" step="0.5" value="6">
                 </div>
                 <div class="slider-row">
                   <div class="slider-head">
                     <label for="slider-cond-force">合外力大小 <span class="var">F</span></label>
-                    <output id="val-cond-force" class="slider-output">4.0 N</output>
+                    <output id="val-cond-force" class="slider-output">4 N</output>
                   </div>
                   <input type="range" id="slider-cond-force" min="1" max="12" step="0.5" value="4">
                 </div>
@@ -365,7 +348,7 @@
                 <div class="slider-row">
                   <div class="slider-head">
                     <label for="slider-cond-circv">线速度 <span class="var">v</span></label>
-                    <output id="val-cond-circv" class="slider-output">5.0 m/s</output>
+                    <output id="val-cond-circv" class="slider-output">5 m/s</output>
                   </div>
                   <input type="range" id="slider-cond-circv" min="2" max="10" step="0.5" value="5">
                 </div>
@@ -384,28 +367,28 @@
                 <div class="slider-row">
                   <div class="slider-head">
                     <label for="slider-cond-vx0">x 初速度 <span class="var">v</span><sub>x0</sub></label>
-                    <output id="val-cond-vx0" class="slider-output">4.0 m/s</output>
+                    <output id="val-cond-vx0" class="slider-output">4 m/s</output>
                   </div>
                   <input type="range" id="slider-cond-vx0" min="0" max="8" step="0.5" value="4">
                 </div>
                 <div class="slider-row">
                   <div class="slider-head">
                     <label for="slider-cond-ax">x 加速度 <span class="var">a</span><sub>x</sub></label>
-                    <output id="val-cond-ax" class="slider-output">2.0 m/s²</output>
+                    <output id="val-cond-ax" class="slider-output">2 m/s²</output>
                   </div>
                   <input type="range" id="slider-cond-ax" min="-4" max="6" step="0.5" value="2">
                 </div>
                 <div class="slider-row">
                   <div class="slider-head">
                     <label for="slider-cond-vy0">y 初速度 <span class="var">v</span><sub>y0</sub></label>
-                    <output id="val-cond-vy0" class="slider-output">2.0 m/s</output>
+                    <output id="val-cond-vy0" class="slider-output">2 m/s</output>
                   </div>
                   <input type="range" id="slider-cond-vy0" min="0" max="8" step="0.5" value="2">
                 </div>
                 <div class="slider-row">
                   <div class="slider-head">
                     <label for="slider-cond-ay">y 加速度 <span class="var">a</span><sub>y</sub></label>
-                    <output id="val-cond-ay" class="slider-output">-2.0 m/s²</output>
+                    <output id="val-cond-ay" class="slider-output">-2 m/s²</output>
                   </div>
                   <input type="range" id="slider-cond-ay" min="-4" max="6" step="0.5" value="-2">
                 </div>
@@ -413,8 +396,8 @@
             </div>
 
             <div class="control-block">
-              <label class="toggle-row"><input type="checkbox" id="toggle-cond-decomp" checked><span>显示切向 / 法向正交分解 (Fτ, Fn)</span></label>
-              <label class="toggle-row"><input type="checkbox" id="toggle-cond-clamp" checked><span>显示“轨迹夹在 v₀ 与 F 之间”辅助区</span></label>
+              <label class="toggle-row"><input type="checkbox" id="toggle-cond-decomp" checked><span>显示切向 / 法向分解 (Fτ, Fn)</span></label>
+              <label class="toggle-row"><input type="checkbox" id="toggle-cond-clamp" checked><span>显示“轨迹夹在中间”辅助区</span></label>
             </div>
           </div>
 
@@ -442,28 +425,28 @@
               <div class="slider-row">
                 <div class="slider-head">
                   <label for="slider-boat-vb">船静水速 <span class="var">v</span><sub class="sub-zh">船</sub></label>
-                  <output id="val-boat-vb" class="slider-output">5.0 m/s</output>
+                  <output id="val-boat-vb" class="slider-output">5 m/s</output>
                 </div>
                 <input type="range" id="slider-boat-vb" min="2" max="10" step="0.5" value="5">
               </div>
               <div class="slider-row">
                 <div class="slider-head">
                   <label for="slider-boat-vw">水流速度 <span class="var">v</span><sub class="sub-zh">水</sub></label>
-                  <output id="val-boat-vw" class="slider-output">3.0 m/s</output>
+                  <output id="val-boat-vw" class="slider-output">3 m/s</output>
                 </div>
                 <input type="range" id="slider-boat-vw" min="0" max="10" step="0.5" value="3">
               </div>
               <div class="slider-row">
                 <div class="slider-head">
                   <label for="slider-boat-heading">船头与上游岸夹角 <span class="var">θ</span></label>
-                  <output id="val-boat-heading" class="slider-output">90.0°</output>
+                  <output id="val-boat-heading" class="slider-output">90°</output>
                 </div>
                 <input type="range" id="slider-boat-heading" min="15" max="165" step="0.5" value="90">
               </div>
             </div>
             <div class="control-block">
-              <label class="toggle-row"><input type="checkbox" id="toggle-boat-ghost" checked><span>显示另一极值对比轨迹</span></label>
-              <label class="toggle-row"><input type="checkbox" id="toggle-boat-circle" checked><span>显示速度矢量圆辅助线</span></label>
+              <label class="toggle-row"><input type="checkbox" id="toggle-boat-ghost" checked><span>显示对比轨迹</span></label>
+              <label class="toggle-row"><input type="checkbox" id="toggle-boat-circle" checked><span>显示速度矢量圆</span></label>
             </div>
           </div>
 
@@ -487,14 +470,14 @@
               <div class="slider-row">
                 <div class="slider-head">
                   <label for="slider-cons-size">滑轮高 / 杆长</label>
-                  <output id="val-cons-size" class="slider-output">6.0 m</output>
+                  <output id="val-cons-size" class="slider-output">6 m</output>
                 </div>
                 <input type="range" id="slider-cons-size" min="4" max="10" step="0.5" value="6">
               </div>
               <div class="slider-row">
                 <div class="slider-head">
                   <label for="slider-cons-angle">当前夹角 <span class="var">θ</span> / <span class="var">α</span></label>
-                  <output id="val-cons-angle" class="slider-output">37.0°</output>
+                  <output id="val-cons-angle" class="slider-output">37°</output>
                 </div>
                 <input type="range" id="slider-cons-angle" min="20" max="74" step="0.5" value="37">
                 <div class="chip-track" style="margin-top:6px;">
@@ -506,7 +489,7 @@
               </div>
             </div>
             <div class="control-block">
-              <label class="toggle-row"><input type="checkbox" id="toggle-cons-wrong"><span>叠加展示常见错误分解（红字警示）</span></label>
+              <label class="toggle-row"><input type="checkbox" id="toggle-cons-wrong"><span>叠加常见错误分解（红字警示）</span></label>
             </div>
           </div>
 
@@ -527,7 +510,7 @@
               <div class="slider-row">
                 <div class="slider-head">
                   <label for="slider-proj-v0">初速度 <span class="var">v</span><sub>0</sub></label>
-                  <output id="val-proj-v0" class="slider-output">10.0 m/s</output>
+                  <output id="val-proj-v0" class="slider-output">10 m/s</output>
                 </div>
                 <input type="range" id="slider-proj-v0" min="4" max="25" step="0.5" value="10">
               </div>
@@ -554,16 +537,16 @@
               </div>
             </div>
             <div class="control-block">
-              <label id="row-toggle-proj-projections" class="toggle-row"><input type="checkbox" id="toggle-proj-projections" checked><span>显示水平/竖直等时投影球</span></label>
-              <label id="row-toggle-proj-midpoint" class="toggle-row"><input type="checkbox" id="toggle-proj-midpoint" checked><span>显示速度反向延长线（过中点）</span></label>
-              <label id="row-toggle-proj-strobe" class="toggle-row"><input type="checkbox" id="toggle-proj-strobe" checked><span>显示频闪等间隔轨迹点</span></label>
-              <label id="row-toggle-proj-compare" class="toggle-row"><input type="checkbox" id="toggle-proj-compare" checked><span>显示对比轨迹（平行速度 / 互补角）</span></label>
+              <label id="row-toggle-proj-projections" class="toggle-row"><input type="checkbox" id="toggle-proj-projections" checked><span>显示等时投影球</span></label>
+              <label id="row-toggle-proj-midpoint" class="toggle-row"><input type="checkbox" id="toggle-proj-midpoint" checked><span>显示中点反向延长线</span></label>
+              <label id="row-toggle-proj-strobe" class="toggle-row"><input type="checkbox" id="toggle-proj-strobe" checked><span>显示频闪轨迹点</span></label>
+              <label id="row-toggle-proj-compare" class="toggle-row"><input type="checkbox" id="toggle-proj-compare" checked><span>显示对比轨迹</span></label>
             </div>
           </div>
         </section>
 
-        <!-- Collapsible Key Takeaways & Pitfalls -->
-        <details class="rail-section keypoints-drawer" open>
+        <!-- Collapsible Key Takeaways (collapsed by default for visual focus) -->
+        <details class="rail-section keypoints-drawer">
           <summary class="rail-heading keypoints-summary">核心规律与易错提醒</summary>
           <div class="keypoints-group" data-module="condition">
             <ul class="keypoints-list">
@@ -730,7 +713,6 @@
   <script defer src="../js/canvas-utils.js"></script>
   <script defer src="../js/lab-switcher.js"></script>
   <script defer src="js/cm-physics.js"></script>
-  <script defer src="js/cm-math-format.js"></script>
   <script defer src="js/cm-data.js"></script>
   <script defer src="js/cm-views/condition-view.js"></script>
   <script defer src="js/cm-views/boat-view.js"></script>

@@ -1,7 +1,7 @@
 /**
  * Main application controller for Curvilinear Motion & Projectile Interactive Lab.
- * Manages reactive state store, smooth rAF animation loop, DOM controls, pointer dragging,
- * presets, misconception quizzes (with jump to exact instant), projection mode drawer,
+ * Manages reactive state store, smooth rAF animation loop, streamlined timeline scrubber,
+ * qualitative status pill, DOM controls, pointer dragging, presets, quizzes, projection mode,
  * shortcuts, and window.__EDU_CM_SIM__ test bridge.
  * Classic <script defer> attaching to window.EduCmLab.App and window.__EDU_CM_SIM__.
  */
@@ -11,12 +11,11 @@
   var CmLab = root.EduCmLab || {};
   var WaveLab = root.EduWaveLab || {};
   var Physics = CmLab.Physics;
-  var CmMath = CmLab.MathFormat;
   var CoreMath = WaveLab.MathFormat;
   var Views = CmLab.Views || {};
   var Data = CmLab.Data;
 
-  if (!Physics || !CmMath || !CoreMath || !Data) {
+  if (!Physics || !CoreMath || !Data) {
     return;
   }
 
@@ -29,6 +28,12 @@
 
   function cloneJson(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function fmtNum(val) {
+    var n = Number(val);
+    if (!Number.isFinite(n)) return '0';
+    return Number(n.toFixed(1)).toString();
   }
 
   function createDefaultState() {
@@ -84,16 +89,14 @@
 
     dom.moduleTitle = byId('module-title');
     dom.moduleSubtitle = byId('module-subtitle');
-    dom.liveFormula = byId('live-formula');
+    dom.statusPill = byId('status-pill');
     dom.btnPlayPause = byId('btn-play-pause');
     dom.btnStepBack = byId('btn-step-back');
     dom.btnStepForward = byId('btn-step-forward');
     dom.btnReset = byId('btn-reset');
-    dom.jumpBtns = Array.prototype.slice.call(document.querySelectorAll('.jump-btn[data-jump]'));
+    dom.sliderTimeline = byId('slider-timeline');
     dom.speedBtns = Array.prototype.slice.call(document.querySelectorAll('.speed-btn[data-speed]'));
-    dom.readoutTime = byId('readout-time');
 
-    dom.telemetryGroups = Array.prototype.slice.call(document.querySelectorAll('.telemetry-group[data-module]'));
     dom.controlsGroups = Array.prototype.slice.call(document.querySelectorAll('.controls-group[data-module]'));
     dom.keypointsGroups = Array.prototype.slice.call(document.querySelectorAll('.keypoints-group[data-module]'));
     dom.presetBar = byId('preset-bar');
@@ -125,10 +128,6 @@
     dom.valCondAx = byId('val-cond-ax');
     dom.valCondVy0 = byId('val-cond-vy0');
     dom.valCondAy = byId('val-cond-ay');
-    dom.roCondV = byId('ro-cond-v');
-    dom.roCondTheta = byId('ro-cond-theta');
-    dom.roCondFtFn = byId('ro-cond-ftfn');
-    dom.roCondState = byId('ro-cond-state');
 
     /* Boat */
     dom.boatStratBtns = Array.prototype.slice.call(document.querySelectorAll('[data-boat-strategy]'));
@@ -143,10 +142,6 @@
     dom.valBoatVb = byId('val-boat-vb');
     dom.valBoatVw = byId('val-boat-vw');
     dom.valBoatHeading = byId('val-boat-heading');
-    dom.roBoatT = byId('ro-boat-t');
-    dom.roBoatV = byId('ro-boat-v');
-    dom.roBoatX = byId('ro-boat-x');
-    dom.roBoatS = byId('ro-boat-s');
 
     /* Constraint */
     dom.consScenarioBtns = Array.prototype.slice.call(document.querySelectorAll('[data-cons-scenario]'));
@@ -158,10 +153,6 @@
     dom.valConsSpeed = byId('val-cons-speed');
     dom.valConsSize = byId('val-cons-size');
     dom.valConsAngle = byId('val-cons-angle');
-    dom.roConsAng = byId('ro-cons-ang');
-    dom.roConsPar = byId('ro-cons-par');
-    dom.roConsObj = byId('ro-cons-obj');
-    dom.roConsState = byId('ro-cons-state');
 
     /* Projectile */
     dom.projModeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-proj-mode]'));
@@ -186,10 +177,6 @@
     dom.valProjHeight = byId('val-proj-height');
     dom.valProjIncline = byId('val-proj-incline');
     dom.valProjLaunch = byId('val-proj-launch');
-    dom.roProjX = byId('ro-proj-x');
-    dom.roProjY = byId('ro-proj-y');
-    dom.roProjV = byId('ro-proj-v');
-    dom.roProjNote = byId('ro-proj-note');
   }
 
   function updateRangeFill(el) {
@@ -241,6 +228,12 @@
       state.t = Physics.clamp(state.t, 0, dur);
     }
     return dur;
+  }
+
+  function setStatusPill(text, tone) {
+    if (!dom.statusPill) return;
+    dom.statusPill.textContent = text;
+    dom.statusPill.className = 'cm-status-pill is-' + (tone || 'emerald');
   }
 
   function renderPresetBar() {
@@ -321,7 +314,6 @@
     Object.keys(dom.panels).forEach(function (k) {
       if (dom.panels[k]) dom.panels[k].hidden = k !== state.activeTab;
     });
-    dom.telemetryGroups.forEach(function (g) { g.hidden = g.getAttribute('data-module') !== state.activeTab; });
     dom.controlsGroups.forEach(function (g) { g.hidden = g.getAttribute('data-module') !== state.activeTab; });
     dom.keypointsGroups.forEach(function (g) { g.hidden = g.getAttribute('data-module') !== state.activeTab; });
 
@@ -355,15 +347,15 @@
     dom.sliderCondAy.value = String(c.compAy);
     dom.toggleCondDecomp.checked = Boolean(c.showDecomp);
     dom.toggleCondClamp.checked = Boolean(c.showTriClamp);
-    dom.valCondV0.textContent = c.v0.toFixed(1) + ' m/s';
-    dom.valCondForce.textContent = c.forceN.toFixed(1) + ' N';
+    dom.valCondV0.textContent = fmtNum(c.v0) + ' m/s';
+    dom.valCondForce.textContent = fmtNum(c.forceN) + ' N';
     dom.valCondAngle.textContent = Math.round(c.angleDeg) + '°';
-    dom.valCondCircV.textContent = c.circV.toFixed(1) + ' m/s';
-    dom.valCondCircR.textContent = c.circR.toFixed(2) + ' m';
-    dom.valCondVx0.textContent = c.compVx0.toFixed(1) + ' m/s';
-    dom.valCondAx.textContent = c.compAx.toFixed(1) + ' m/s²';
-    dom.valCondVy0.textContent = c.compVy0.toFixed(1) + ' m/s';
-    dom.valCondAy.textContent = c.compAy.toFixed(1) + ' m/s²';
+    dom.valCondCircV.textContent = fmtNum(c.circV) + ' m/s';
+    dom.valCondCircR.textContent = fmtNum(c.circR) + ' m';
+    dom.valCondVx0.textContent = fmtNum(c.compVx0) + ' m/s';
+    dom.valCondAx.textContent = fmtNum(c.compAx) + ' m/s²';
+    dom.valCondVy0.textContent = fmtNum(c.compVy0) + ' m/s';
+    dom.valCondAy.textContent = fmtNum(c.compAy) + ' m/s²';
 
     /* Module 2: Boat */
     var b = state.boat;
@@ -373,13 +365,13 @@
     dom.sliderBoatWidth.value = String(b.riverWidth);
     dom.sliderBoatVb.value = String(b.vBoat);
     dom.sliderBoatVw.value = String(b.vWater);
-    dom.sliderBoatHeading.value = String(bm.headingDeg.toFixed(1));
+    dom.sliderBoatHeading.value = String(Math.round(bm.headingDeg));
     dom.toggleBoatGhost.checked = Boolean(b.showGhostCompare);
     dom.toggleBoatCircle.checked = Boolean(b.showVectorCircle);
     dom.valBoatWidth.textContent = Math.round(b.riverWidth) + ' m';
-    dom.valBoatVb.textContent = b.vBoat.toFixed(1) + ' m/s';
-    dom.valBoatVw.textContent = b.vWater.toFixed(1) + ' m/s';
-    dom.valBoatHeading.textContent = bm.headingDeg.toFixed(1) + '°';
+    dom.valBoatVb.textContent = fmtNum(b.vBoat) + ' m/s';
+    dom.valBoatVw.textContent = fmtNum(b.vWater) + ' m/s';
+    dom.valBoatHeading.textContent = Math.round(bm.headingDeg) + '°';
 
     /* Module 3: Constraint */
     var k = state.constraint;
@@ -390,11 +382,11 @@
     dom.sliderConsSize.value = String(k.geomSize);
     dom.sliderConsAngle.min = String(km.minDeg);
     dom.sliderConsAngle.max = String(km.maxDeg);
-    dom.sliderConsAngle.value = String(ke.angleDeg.toFixed(1));
+    dom.sliderConsAngle.value = String(Math.round(ke.angleDeg));
     dom.toggleConsWrong.checked = Boolean(k.showWrongDecomp);
-    dom.valConsSpeed.textContent = k.driveSpeed.toFixed(1) + ' m/s';
-    dom.valConsSize.textContent = k.geomSize.toFixed(1) + ' m';
-    dom.valConsAngle.textContent = ke.angleDeg.toFixed(1) + '°';
+    dom.valConsSpeed.textContent = fmtNum(k.driveSpeed) + ' m/s';
+    dom.valConsSize.textContent = fmtNum(k.geomSize) + ' m';
+    dom.valConsAngle.textContent = Math.round(ke.angleDeg) + '°';
 
     /* Module 4: Projectile */
     var pr = state.projectile;
@@ -416,81 +408,73 @@
     dom.toggleProjMidpoint.checked = Boolean(pr.showMidpoint);
     dom.toggleProjStrobe.checked = Boolean(pr.showStrobe);
     dom.toggleProjCompare.checked = Boolean(pr.showCompareAngle);
-    dom.valProjV0.textContent = pr.v0.toFixed(1) + ' m/s';
+    dom.valProjV0.textContent = fmtNum(pr.v0) + ' m/s';
     dom.valProjHeight.textContent = Math.round(pr.heightM) + ' m';
     dom.valProjIncline.textContent = Math.round(pr.inclineDeg) + '°';
     dom.valProjLaunch.textContent = Math.round(pr.launchDeg) + '°';
 
     renderPresetBar();
     updateAllRangeFills();
-    updateTelemetryAndFormula();
+    updateStatusAndScrubber();
   }
 
-  function updateTelemetryAndFormula() {
+  function updateStatusAndScrubber() {
     var dur = clampCurrentTime();
-    if (dom.readoutTime) {
-      dom.readoutTime.innerHTML =
-        '<span class="math-inline"><span class="var">t</span> <span class="op">=</span> <span class="num">' +
-        state.t.toFixed(2) +
-        '</span> <span class="unit">s</span> <span class="time-period">(' +
-        Math.round((state.t / Math.max(1e-4, dur)) * 100) +
-        '%)</span></span>';
+    var prog = dur > 0 ? state.t / dur : 0;
+    if (dom.sliderTimeline) {
+      dom.sliderTimeline.value = String(Math.round(prog * 1000));
+      updateRangeFill(dom.sliderTimeline);
     }
 
     if (state.activeTab === 'condition') {
       var ev = Physics.evalCondition(state.condition, state.t);
-      dom.liveFormula.innerHTML = CmMath.formatConditionEquation(ev);
-      dom.roCondV.textContent = ev.speed.toFixed(2) + ' m/s';
-      dom.roCondTheta.textContent = ev.thetaDeg.toFixed(1) + '°';
-      dom.roCondFtFn.textContent = ev.ft.toFixed(1) + ' / ' + ev.fn.toFixed(1) + ' N';
-      dom.roCondState.textContent = ev.trendLabel;
+      var tone = ev.speedTrend === 'accelerating' ? 'emerald' : ev.speedTrend === 'decelerating' ? 'crimson' : 'amber';
+      setStatusPill(ev.trendLabel, tone);
       return;
     }
 
     if (state.activeTab === 'boat') {
-      var bev = Physics.evalBoat(state.boat, state.t);
-      var bm = bev.meta;
-      dom.liveFormula.innerHTML = CmMath.formatBoatEquation(bev);
-      dom.roBoatT.textContent = bm.duration.toFixed(1) + ' s';
-      dom.roBoatV.textContent = bev.vRes.toFixed(2) + ' m/s';
-      dom.roBoatX.textContent = Math.abs(bm.xLand) < 0.05
-        ? '0.0 m（正对岸）'
-        : (bm.xLand > 0 ? '下游 ' : '上游 ') + Math.abs(bm.xLand).toFixed(1) + ' m';
-      dom.roBoatS.textContent = bm.displacement.toFixed(1) + ' m';
+      var bm = Physics.getBoatMeta(state.boat);
+      if (bm.regime === 'minTime') {
+        setStatusPill(state.boat.flowProfile === 'parabolic' ? '江心急流 · 时间不变' : '最短时间渡河', 'emerald');
+      } else if (bm.regime === 'perpendicular') {
+        setStatusPill('船速 > 水速 · 垂直正对岸', 'emerald');
+      } else if (bm.regime === 'tangent') {
+        setStatusPill('船慢水急 · 相切最短位移', 'amber');
+      } else if (bm.regime === 'equal_edge') {
+        setStatusPill('船速等于水速 · 无法正对岸', 'crimson');
+      } else {
+        setStatusPill('自由操控船头方向', 'blue');
+      }
       return;
     }
 
     if (state.activeTab === 'constraint') {
       var kev = Physics.evalConstraint(state.constraint, state.t);
-      dom.liveFormula.innerHTML = CmMath.formatConstraintEquation(kev);
-      dom.roConsAng.textContent = kev.angleDeg.toFixed(1) + '°';
-      dom.roConsPar.textContent = kev.vPar.toFixed(2) + ' m/s';
-      dom.roConsObj.textContent = kev.vObj.toFixed(2) + ' m/s';
-      dom.roConsState.textContent = kev.weightState
-        ? kev.aObj.toFixed(2) + ' m/s² (' + kev.weightState + ')'
-        : kev.aObj.toFixed(2) + ' m/s²';
-      if (dom.valConsAngle) dom.valConsAngle.textContent = kev.angleDeg.toFixed(1) + '°';
+      if (dom.valConsAngle) dom.valConsAngle.textContent = Math.round(kev.angleDeg) + '°';
       if (dom.sliderConsAngle) {
-        dom.sliderConsAngle.value = kev.angleDeg.toFixed(1);
+        dom.sliderConsAngle.value = String(Math.round(kev.angleDeg));
         updateRangeFill(dom.sliderConsAngle);
+      }
+      if (kev.weightState) {
+        setStatusPill('加速上升 · 超重状态', 'crimson');
+      } else if (kev.meta.scenario === 'pullBoat') {
+        setStatusPill('靠岸加速 · 加速度增大', 'blue');
+      } else {
+        setStatusPill('沿墙下滑加速', 'blue');
       }
       return;
     }
 
     var pev = Physics.evalProjectile(state.projectile, state.t);
-    var pm = pev.meta;
-    dom.liveFormula.innerHTML = CmMath.formatProjectileEquation(pev);
-    dom.roProjX.textContent = pev.x.toFixed(2) + ' m';
-    dom.roProjY.textContent = (pm.mode === 'oblique' ? pev.yAlt : pev.yDrop).toFixed(2) + ' m';
-    dom.roProjV.textContent = pev.speed.toFixed(2) + ' m/s';
-    if (pm.mode === 'flat') {
-      dom.roProjNote.textContent = '中点 x/2 = ' + pev.midpointX.toFixed(2) + ' m';
-    } else if (pm.mode === 'incline' && pm.inclineType === 'landOnIncline') {
-      dom.roProjNote.textContent = '偏角 α = ' + pm.alphaLandDeg.toFixed(1) + '° (定值)';
-    } else if (pm.mode === 'incline') {
-      dom.roProjNote.textContent = 'v撞 = ' + pm.vLand.toFixed(2) + ' m/s (90°)';
+    if (pev.meta.mode === 'flat') {
+      setStatusPill('反向延长线过水平中点', 'amber');
+    } else if (pev.meta.mode === 'incline' && pev.meta.inclineType === 'landOnIncline') {
+      setStatusPill('落点速度方向与初速无关', 'emerald');
+    } else if (pev.meta.mode === 'incline') {
+      setStatusPill('垂直撞击斜面', 'crimson');
     } else {
-      dom.roProjNote.textContent = pev.trendLabel;
+      setStatusPill(pev.trendLabel, pev.vy > 0.08 ? 'crimson' : pev.vy < -0.08 ? 'emerald' : 'amber');
     }
   }
 
@@ -545,7 +529,7 @@
   function setProgress(frac) {
     var dur = currentDuration();
     state.t = dur * Physics.clamp(frac, 0, 1);
-    updateTelemetryAndFormula();
+    updateStatusAndScrubber();
     renderActiveView();
   }
 
@@ -662,13 +646,16 @@
     if (dom.btnStepBack) dom.btnStepBack.addEventListener('click', function () { stepBy(-1); });
     if (dom.btnStepForward) dom.btnStepForward.addEventListener('click', function () { stepBy(1); });
     if (dom.btnReset) dom.btnReset.addEventListener('click', resetCurrentModule);
-    dom.jumpBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
+    if (dom.sliderTimeline) {
+      dom.sliderTimeline.addEventListener('input', function () {
         state.playing = false;
-        setProgress(parseFloat(btn.getAttribute('data-jump')));
-        syncControlsFromState();
+        if (dom.btnPlayPause) {
+          dom.btnPlayPause.textContent = '播放';
+          dom.btnPlayPause.setAttribute('aria-pressed', 'false');
+        }
+        setProgress(Number(this.value) / 1000);
       });
-    });
+    }
     dom.speedBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.speed = parseFloat(btn.getAttribute('data-speed'));
@@ -871,7 +858,7 @@
           dom.btnPlayPause.setAttribute('aria-pressed', 'false');
         }
       }
-      updateTelemetryAndFormula();
+      updateStatusAndScrubber();
       renderActiveView();
     }
     rafId = window.requestAnimationFrame(tick);

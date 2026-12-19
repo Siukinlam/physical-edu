@@ -26,26 +26,26 @@
     var MODULE_META = Object.freeze({
       condition: Object.freeze({
         id: 'condition',
-        title: '曲线运动条件：切线速度、凹侧合力与夹角判速率',
-        subtitle: '拖动红色合力箭头末端改变初夹角，直观验证“轨迹夹在 v₀ 与 F 之间、合力指向凹侧、锐角加速钝角减速”',
+        title: '曲线运动条件：切线速度与凹侧合力',
+        subtitle: '拖动红色合力箭头末端，直观感受锐角加速、钝角减速与凹侧弯曲',
         canvasIds: Object.freeze(['canvas-cm-condition'])
       }),
       boat: Object.freeze({
         id: 'boat',
-        title: '运动的合成与分解：小船渡河极值与速度矢量圆',
-        subtitle: '切换最短时间/最短位移或拖动右侧矢量圆上的船头箭头，对比 v船 > v水 与 v船 < v水 及江心急流',
+        title: '小船渡河模型：极值轨迹与速度矢量圆',
+        subtitle: '拖动右侧矢量圆上的蓝点改变船头指向，对比不同极值与江心急流',
         canvasIds: Object.freeze(['canvas-cm-boat'])
       }),
       constraint: Object.freeze({
         id: 'constraint',
-        title: '绳 / 杆末端关联速度：实际速度沿绳与垂直正交分解',
-        subtitle: '直接拖动小船、汽车或滑杆观察夹角演变，勾选错误分解对比破除“把绳速当合速度”的高频易错点',
+        title: '绳杆关联速度：沿轴正交分解',
+        subtitle: '直接拖动小船、汽车或细杆观察速度演变，可叠加错误分解对比',
         canvasIds: Object.freeze(['canvas-cm-constraint'])
       }),
       projectile: Object.freeze({
         id: 'projectile',
-        title: '平抛运动规律与斜面模型：频闪分运动、中点推论与 Δv 三角形',
-        subtitle: '观察等时水平/竖直分运动、反向延长过水平位移中点、斜面落点恒定速度偏角与斜抛互补角同射程',
+        title: '平抛与斜面模型：轨迹规律与速度三角形',
+        subtitle: '观察等时分运动、中点反向延长、斜面落点平行与斜抛互补角',
         canvasIds: Object.freeze(['canvas-cm-projectile'])
       })
     });
@@ -55,7 +55,7 @@
       Object.freeze({
         id: 'cond-obtuse-120',
         module: 'condition',
-        labelHtml: '钝角 120° 恒力 <span class="preset-meta">(先减后增)</span>',
+        labelHtml: '钝角恒力（先减后增）',
         description: '恒力 F 与初速度 v₀ 成 120° 钝角（第13讲练1）：速率先减小到 v₀sin120°，过垂直点后夹角变锐角速率增大',
         defaultProgress: 0.42,
         state: Object.freeze({
@@ -71,7 +71,7 @@
       Object.freeze({
         id: 'cond-acute-60',
         module: 'condition',
-        labelHtml: '锐角 60° 恒力 <span class="preset-meta">(全程加速)</span>',
+        labelHtml: '锐角恒力（持续加速）',
         description: '恒力 F 与 v₀ 成 60° 锐角：Fτ 始终与 v 同向，速率持续增大且轨迹不断向凹侧 F 方向贴近',
         defaultProgress: 0.52,
         state: Object.freeze({
@@ -87,7 +87,7 @@
       Object.freeze({
         id: 'cond-uniform-circle',
         module: 'condition',
-        labelHtml: '匀速圆周运动 <span class="preset-meta">(F ⊥ v)</span>',
+        labelHtml: '匀速圆周（F ⊥ v）',
         description: '合外力始终垂直于瞬时速度（Fτ = 0），只改变速度方向不改变速率大小，是变加速曲线运动',
         defaultProgress: 0.35,
         state: Object.freeze({
@@ -102,7 +102,7 @@
       Object.freeze({
         id: 'cond-two-accel',
         module: 'condition',
-        labelHtml: '两匀加速合成 <span class="preset-meta">(看共线)</span>',
+        labelHtml: '两匀加速合成',
         description: '两个匀加速直线运动合成：v₀ = (4, 2)，a = (2, -2) 不共线 ⇒ 匀变速曲线运动（第13讲作1辨析）',
         defaultProgress: 0.55,
         state: Object.freeze({
@@ -120,7 +120,7 @@
       Object.freeze({
         id: 'boat-min-time',
         module: 'boat',
-        labelHtml: '最短时间 <span class="preset-meta">(例5·24s)</span>',
+        labelHtml: '最短时间渡河',
         description: '河宽 120 m、v船 = 5 m/s、v水 = 3 m/s（第14讲例5）：船头垂直河岸，tmin = 24 s，下游漂移 72 m',
         defaultProgress: 0.58,
         state: Object.freeze({
@@ -137,7 +137,7 @@
       Object.freeze({
         id: 'boat-min-dist-fast',
         module: 'boat',
-        labelHtml: '正对岸 53° <span class="preset-meta">(例5·30s)</span>',
+        labelHtml: '垂直正对岸',
         description: 'v船 = 5 > v水 = 3：船头斜向上游 cosθ = 3/5 ≈ 53.1° 抵消水流，合速度 4 m/s 垂直到达正对岸，耗时 30 s',
         defaultProgress: 0.58,
         state: Object.freeze({
@@ -154,7 +154,7 @@
       Object.freeze({
         id: 'boat-min-dist-slow',
         module: 'boat',
-        labelHtml: '船慢水急 <span class="preset-meta">(例3·200m)</span>',
+        labelHtml: '船慢水急最短位移',
         description: '河宽 120 m、v船 = 3 < v水 = 5（第13讲例3）：无法正对岸，当 v船 ⊥ v合（相切）时位移最短 smin = 200 m',
         defaultProgress: 0.55,
         state: Object.freeze({
@@ -171,7 +171,7 @@
       Object.freeze({
         id: 'boat-nonuniform-river',
         module: 'boat',
-        labelHtml: '江心急流 <span class="preset-meta">(曲线渡河)</span>',
+        labelHtml: '江心急流（曲线）',
         description: '越靠近江心水流越快，船头始终垂直河岸：渡河时间仍等于 d/v船，但实际合运动轨迹变成 S 形曲线！',
         defaultProgress: 0.62,
         state: Object.freeze({
@@ -190,7 +190,7 @@
       Object.freeze({
         id: 'cons-pull-boat',
         module: 'constraint',
-        labelHtml: '岸边拉小船 <span class="preset-meta">(例4·37°)</span>',
+        labelHtml: '岸边拉小船',
         description: '恒速拉绳 v₀ = 2.4 m/s，θ = 37° 时（第13讲例4）：小船实际水平速度 v船 = v₀/cosθ ≈ 3.0 m/s，靠岸加速且 a 增大',
         defaultAngle: 37,
         state: Object.freeze({
@@ -205,7 +205,7 @@
       Object.freeze({
         id: 'cons-car-lift',
         module: 'constraint',
-        labelHtml: '汽车吊重物 <span class="preset-meta">(练3·60°)</span>',
+        labelHtml: '汽车吊重物',
         description: '汽车匀速向右 v车 = 6 m/s，α = 60° 时（第13讲练3）：重物上升 vA = v车cos60° = 3.0 m/s，加速上升处于超重状态',
         defaultAngle: 60,
         state: Object.freeze({
@@ -220,7 +220,7 @@
       Object.freeze({
         id: 'cons-sliding-rod',
         module: 'constraint',
-        labelHtml: '墙角下滑杆 <span class="preset-meta">(作3·37°)</span>',
+        labelHtml: '墙角下滑杆',
         description: '细杆 AB 靠墙下滑，vB = 3 m/s，θ = 37° 时（第13讲作3）：两端沿杆分速度相等，vA = vB cot37° ≈ 4.0 m/s',
         defaultAngle: 37,
         state: Object.freeze({
@@ -237,7 +237,7 @@
       Object.freeze({
         id: 'proj-flat-midpoint',
         module: 'projectile',
-        labelHtml: '平抛中点推论 <span class="preset-meta">(tanα=2tanθ)</span>',
+        labelHtml: '平抛中点推论',
         description: 'v₀ = 10 m/s，h = 20 m（T = 2 s）：速度反向延长线必过水平位移中点，任意时刻均满足 tanα = 2tanθ',
         defaultProgress: 0.72,
         state: Object.freeze({
@@ -254,7 +254,7 @@
       Object.freeze({
         id: 'proj-incline-land',
         module: 'projectile',
-        labelHtml: '顺斜面落点 <span class="preset-meta">(37° 斜面)</span>',
+        labelHtml: '顺斜面落点',
         description: '从斜面顶端平抛落回斜面：t = T/2 时离斜面最远（v ∥ 斜面）；不同初速度落点速度方向彼此严格平行',
         defaultProgress: 1.0,
         state: Object.freeze({
@@ -269,7 +269,7 @@
       Object.freeze({
         id: 'proj-incline-perp',
         module: 'projectile',
-        labelHtml: '垂直撞斜面 <span class="preset-meta">(90° 正撞)</span>',
+        labelHtml: '垂直撞斜面',
         description: '水平抛出正对斜坡：当 vy = v₀cotβ（t = v₀/(g·tanβ)）时速度恰好垂直斜面，撞击速度 v = v₀/sinβ',
         defaultProgress: 1.0,
         state: Object.freeze({
@@ -283,7 +283,7 @@
       Object.freeze({
         id: 'proj-oblique-apex',
         module: 'projectile',
-        labelHtml: '斜抛互补角 <span class="preset-meta">(例4·先减后增)</span>',
+        labelHtml: '斜抛与互补角',
         description: '斜抛运动是恒定重力下的匀变速曲线运动（第14讲例4）：上升钝角减速、最高点 v ≠ 0 且 a = g、30° 与 60° 同射程',
         defaultProgress: 0.5,
         state: Object.freeze({
